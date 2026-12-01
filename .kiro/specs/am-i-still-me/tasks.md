@@ -1,4 +1,4 @@
-# Implementation Plan ??"Am I Still Me?" (v2)
+﻿# Implementation Plan ??"Am I Still Me?" (v2)
 
 Work top to bottom, one task per Kiro run. After every task: `npm test` is green, `npm run dev` works, commit. `(R??` = requirements.md, `(P??E??` = qa.md, `(T??M??` = motion.md.
 
@@ -24,7 +24,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 
 ## Phase 3 ??Atmosphere and shell
 - [x] 15. `render/atmosphere.ts`: fog, grain, candle (M14) + vignette. Pause when hidden. Static in reduced motion.
-- [ ] 16. `ui/portraits.ts`: portrait layer (A, B, E wrappers with breathing frame), `place()` FLIP, `layoutFor()`, ResizeObserver relayout with `layoutLocked`, `layoutDrift()`. (R16.4, R17.6)
+- [x] 16. `ui/portraits.ts`: portrait layer (A, B, E wrappers with breathing frame), `place()` FLIP, `layoutFor()`, ResizeObserver relayout with `layoutLocked`, `layoutDrift()`. (R16.4, R17.6)
 - [ ] 17. `ui/scenes.ts`: `go/jump/show`, input lock (`body.is-busy`), epoch tokens, KEEP overlap, focus management (R14.1), global error handler ??RESTART. (R16.6, R17.1??)
 - [ ] 18. Leave button + confirm dialog + Escape key (R17.3). `?test=1` hooks + fixture portrait (R18.2).
 
@@ -71,5 +71,5 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 - [ ] 42. Demo video (< 3 min, recorded with `?seed=42`), Devpost write-up, submit.
 
 ## Stretch (only if everything above is done before Dec 2)
-- [ ] S1. EN / ?�本�?/ ?�국??toggle.
+- [ ] S1. EN / ?�本�?/ ?�국??toggle.
 - [ ] S2. 1200×630 share card.

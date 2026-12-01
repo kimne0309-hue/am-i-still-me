@@ -150,3 +150,69 @@
     animation: none !important;
   }
 }
+
+/* ── Portrait layer (shared elements A, B, E) ─────────────────── */
+.portrait-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-portrait);
+  pointer-events: none;
+}
+.portrait {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.portrait[hidden] {
+  display: none;
+}
+.portrait__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--mist-2);
+  background: var(--ink);
+}
+.portrait__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.portrait--empty .portrait__frame {
+  background: radial-gradient(circle at 50% 60%, var(--mist), var(--void) 80%);
+  border-style: dashed;
+}
+/* Breathing glow: opacity only, 6 s */
+.portrait__glow {
+  position: absolute;
+  inset: -1px;
+  box-shadow:
+    0 0 28px var(--ghost-dim),
+    0 0 2px var(--ghost);
+  opacity: 0.35;
+  animation: portrait-breathe 6s ease-in-out infinite;
+}
+@keyframes portrait-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.portrait-layer--static .portrait__glow,
+.reduce-motion .portrait__glow {
+  animation: none;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait__glow {
+    animation: none;
+    opacity: 0.5;
+  }
+}
