@@ -368,6 +368,16 @@
         "executionId": "73714b5f-ff97-45a6-b9b1-bae10cc0a905",
         "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
         "timestamp": 1795453599031
+      },
+      {
+        "executionId": "ff25d390-13e0-4abe-9068-7e6bd71b378b",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1796133881744
+      },
+      {
+        "executionId": "ff25d390-13e0-4abe-9068-7e6bd71b378b",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1796134182516
       }
     ],
     "18. Leave button + confirm dialog + Escape key (R17.3). `?test=1` hooks + fixture portrait (R18.2).": [

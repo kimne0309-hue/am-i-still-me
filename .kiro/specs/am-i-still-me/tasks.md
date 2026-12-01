@@ -1,4 +1,4 @@
-# Implementation Plan — "Am I Still Me?" (v2)
+﻿# Implementation Plan — "Am I Still Me?" (v2)
 
 Work top to bottom, one task per Kiro run. After every task: `npm test` is green, `npm run dev` works, commit. `(R…)` = requirements.md, `(P…/E…)` = qa.md, `(T…/M…)` = motion.md.
 
@@ -25,7 +25,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 ## Phase 3 — Atmosphere and shell
 - [x] 15. `render/atmosphere.ts`: fog, grain, candle (M14) + vignette. Pause when hidden. Static in reduced motion.
 - [x] 16. `ui/portraits.ts`: portrait layer (A, B, E wrappers with breathing frame), `place()` FLIP, `layoutFor()`, ResizeObserver relayout with `layoutLocked`, `layoutDrift()`. (R16.4, R17.6)
-- [ ] 17. `ui/scenes.ts`: `go/jump/show`, input lock (`body.is-busy`), epoch tokens, KEEP overlap, focus management (R14.1), global error handler → RESTART. (R16.6, R17.1–2)
+- [x] 17. `ui/scenes.ts`: `go/jump/show`, input lock (`body.is-busy`), epoch tokens, KEEP overlap, focus management (R14.1), global error handler → RESTART. (R16.6, R17.1–2)
 - [ ] 18. Leave button + confirm dialog + Escape key (R17.3). `?test=1` hooks + fixture portrait (R18.2).
 
 ## Phase 4 — Landing and offering
