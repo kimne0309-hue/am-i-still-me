@@ -780,3 +780,153 @@ body.is-busy [data-scene] {
   font-size: var(--fs-body);
   color: var(--ash);
 }
+
+/* ── Ritual (R6.1): counter → portrait → progress → controls → log ─────── */
+.ritual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2dvh, 22px);
+  width: 100%;
+  text-align: center;
+}
+.ritual__counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.ritual__counter-label {
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label-sm);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.ritual__number {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35em;
+  font-family: var(--font-display);
+  font-weight: var(--fw-light);
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1;
+  color: var(--bone);
+  font-variant-numeric: tabular-nums;
+}
+/* Odometer cell: old and new numbers will overlap in this one grid cell (M9). */
+.ritual__odometer {
+  display: inline-grid;
+  overflow: hidden;
+}
+.ritual__odometer > * {
+  grid-area: 1 / 1;
+}
+.ritual__sep,
+.ritual__total {
+  color: var(--ash);
+}
+/* Invisible placeholder for portrait A. */
+.ritual__slot {
+  flex: none;
+  width: var(--slot-ritual);
+  height: var(--slot-ritual);
+}
+.ritual__progress {
+  flex: none;
+  width: var(--slot-ritual);
+  height: 1px;
+  background: var(--mist-2);
+  transform-origin: left center;
+}
+.ritual__progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ghost);
+  box-shadow: 0 0 8px var(--ghost);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-pop) var(--ease-pop);
+}
+.ritual__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+.ritual__toggles {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: 0 var(--sp-1);
+  border: 0;
+  background: transparent;
+  color: var(--ash);
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label-sm);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.toggle:hover,
+.toggle[aria-checked='true'] {
+  color: var(--bone);
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--ghost);
+  outline-offset: 4px;
+}
+.toggle__track {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border: 1px solid var(--mist-2);
+  border-radius: 999px;
+  background: var(--ink);
+  transition:
+    border-color var(--dur-snappy) var(--ease-snappy),
+    box-shadow var(--dur-snappy) var(--ease-snappy);
+}
+.toggle__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ash);
+  translate: 0 0;
+}
+.toggle[aria-checked='true'] .toggle__track {
+  border-color: var(--ghost);
+  box-shadow: 0 0 12px var(--ghost-dim);
+}
+.toggle[aria-checked='true'] .toggle__knob {
+  background: var(--ghost);
+  box-shadow: 0 0 8px var(--ghost);
+}
+.ritual__log {
+  min-height: 1.4em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--fw-light);
+  font-size: var(--fs-body);
+  color: var(--ash);
+  text-wrap: pretty;
+}

@@ -273,7 +273,8 @@ export async function go(to: AppState, ctx: AppContext): Promise<void> {
     previous = from;
     show(to, { keep: from, keepMs: keepFor(from, to) });
     setLayoutLocked(false);
-    layoutFor(to);
+    // T3: the portrait glides (FLIP, gentle) from the preparing slot to the ritual slot.
+    layoutFor(to, from === 'preparing' && to === 'ritual' ? { animate: true, ease: 'gentle' } : {});
     await screenFor(to).arrive(ep, ctx);
     if (ep === EPOCH) focusHeading(to);
   } catch {

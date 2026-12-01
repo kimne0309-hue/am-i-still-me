@@ -69,6 +69,10 @@ export interface Strings {
   ritual_auto: string;
   /** "Sound" */
   ritual_sound: string;
+  /** Portrait canvas label; `{n}` = parts remaining, `{total}` = N². */
+  ritual_portrait_label: string;
+  /** Accessible name of the AUTO / SOUND toggles group. */
+  ritual_toggles_label: string;
 
   // Question 1
   /** "Every part of you has been replaced. Are you still you?" */
@@ -200,6 +204,8 @@ export const EN: Strings = {
   ritual_replace: 'Replace a piece',
   ritual_auto: 'Auto',
   ritual_sound: 'Sound',
+  ritual_portrait_label: 'Your portrait, {n} of {total} original parts remaining',
+  ritual_toggles_label: 'Ritual options',
 
   // Question 1
   question1_text:

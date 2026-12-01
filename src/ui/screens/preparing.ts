@@ -5,6 +5,7 @@
  * `go()` ignores calls while busy, so the next scene is requested after `arrive` has resolved
  * (same pattern as the framing screen).
  */
+import { MIN_ZOOM, sourceSquare } from '../../core/crop';
 import { getStrings } from '../../core/i18n';
 import { fadeUp, enter, wait } from '../../motion/animate';
 import { showToast } from '../../motion/micro';
@@ -53,6 +54,41 @@ function releaseRun(ctx: AppContext): void {
 /** Create the tile view of portrait A (draws the tiled original once). */
 function createViewA(run: PreparedRun): PortraitView {
   return createPortraitView(getPortraitCanvas('A'), getPortraitElement('A'), run);
+}
+
+/**
+ * Make sure the context has a prepared run and a tile view (used when the ritual is entered
+ * without passing through preparing, e.g. `jump('ritual')` under `?test=1`). Prepares from the
+ * context's source (or the test fixture) with the default full-image crop.
+ * Resolves false when there is nothing to prepare, the precompute fails or the epoch changed.
+ */
+export async function ensureRun(ep: number, ctx: AppContext): Promise<boolean> {
+  if (ctx.prepared && ctx.viewA) return true;
+  let source = ctx.source;
+  if ((!source || source.width <= 0) && window.__app) source = window.__app.fixture();
+  if (!source || source.width <= 0 || source.height <= 0) return false;
+  ctx.source = source;
+  const crop = ctx.crop ?? sourceSquare(source.width, source.height, 0, 0, MIN_ZOOM);
+  releaseRun(ctx);
+  let run: PreparedRun | null;
+  try {
+    run = await precompute(
+      { source, crop, gridSize: ctx.gridSize, baseSeed: ctx.baseSeed, session: ctx.session },
+      () => ep === getEpoch(),
+    );
+  } catch {
+    return false;
+  }
+  if (!run) return false;
+  if (ep !== getEpoch()) {
+    disposeRun(run);
+    return false;
+  }
+  ctx.crop = crop;
+  ctx.prepared = run;
+  ctx.session = run.session;
+  ctx.viewA = createViewA(run);
+  return true;
 }
 
 const preparing = {
