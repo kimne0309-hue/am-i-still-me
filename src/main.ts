@@ -9,6 +9,7 @@ import { initPortraits, observeScenes } from './ui/portraits';
 import { createContext, installErrorHandlers, jump, mountScenes } from './ui/scenes';
 import { registerLanding } from './ui/screens/landing';
 import { registerOffering, setWebcamHook } from './ui/screens/offering';
+import { registerFraming } from './ui/screens/framing';
 import { openWebcamPanel } from './ui/components/webcam-panel';
 import { mountLeave } from './ui/components/leave-button';
 import { installTestHooks } from './ui/test-hooks';
@@ -27,6 +28,7 @@ if (app) {
 }
 registerLanding();
 registerOffering();
+registerFraming();
 setWebcamHook(openWebcamPanel);
 installErrorHandlers(ctx);
 mountLeave(ctx);

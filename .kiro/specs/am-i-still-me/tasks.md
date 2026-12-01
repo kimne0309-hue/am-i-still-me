@@ -34,7 +34,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 - [x] 21. Webcam panel (R3): mirrored preview, 3-2-1 pop countdown, capture, track cleanup, denial message.
 
 ## Phase 5 — Framing
-- [ ] 22. Framing screen: pan/zoom, size radiogroup (M7, arrows), grid preview. (R4.1–3)
+- [x] 22. Framing screen: pan/zoom, size radiogroup (M7, arrows), grid preview. (R4.1–3)
 - [ ] 23. T2 Offering Lands: gravity drop + jelly squash + dust + thud + shake.
 
 ## Phase 6 — Ghosts and the portrait renderer

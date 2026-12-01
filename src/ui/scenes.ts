@@ -5,6 +5,7 @@
 import { ALL_STATES, initialSession, type AppState, type SessionData } from '../core/state';
 import { getStrings } from '../core/i18n';
 import { mulberry32 } from '../core/rng';
+import type { SourceSquare } from '../core/crop';
 import { cancelSubtree, wait } from '../motion/animate';
 import { showToast } from '../motion/micro';
 import { layoutFor, observeScenes, setLayoutLocked } from './portraits';
@@ -23,6 +24,10 @@ export interface AppContext {
   seedFixed: boolean;
   /** Current source image canvas (held in memory only; set by the fixture under `?test=1`). */
   source: HTMLCanvasElement | null;
+  /** Grid size chosen on the framing screen (4, 6 or 8). Default 6. */
+  gridSize: number;
+  /** Final crop of `source` chosen on the framing screen (source pixels), or null before framing. */
+  crop: SourceSquare | null;
 }
 
 /** Context passed to `depart`, including the destination. */
@@ -102,6 +107,8 @@ export function createContext(fixedSeed: number | null = null): AppContext {
     baseSeed,
     seedFixed: fixedSeed !== null,
     source: null,
+    gridSize: 6,
+    crop: null,
   };
 }
 

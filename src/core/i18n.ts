@@ -47,6 +47,14 @@ export interface Strings {
   framing_size_8: string;
   /** "A Possession" */
   framing_size_8_sub: string;
+  /** "Number of pieces" (radiogroup label) */
+  framing_sizes_label: string;
+  /** "Zoom" (slider label) */
+  framing_zoom: string;
+  /** Accessible label of the pan/zoom surface */
+  framing_surface: string;
+  /** Accessible label of the portrait canvas while framing */
+  framing_portrait_label: string;
 
   // Ritual
   /** "ORIGINAL PARTS REMAINING" */
@@ -175,6 +183,10 @@ export const EN: Strings = {
   framing_size_6_sub: 'A Haunting',
   framing_size_8: '8 × 8',
   framing_size_8_sub: 'A Possession',
+  framing_sizes_label: 'Number of pieces',
+  framing_zoom: 'Zoom',
+  framing_surface: 'Reposition your photograph. Arrow keys move it, plus and minus zoom.',
+  framing_portrait_label: 'Your portrait, framed in a grid',
 
   // Ritual
   ritual_counter_label: 'ORIGINAL PARTS REMAINING',
