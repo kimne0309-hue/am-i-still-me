@@ -2,6 +2,10 @@
  * Entry point: bootstraps AppContext, background layers, and the scene manager.
  */
 import './styles/base.css';
+import './styles/screens.css';
+import { mountAtmosphere } from './render/atmosphere';
+
+mountAtmosphere(document.body);
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (app) {

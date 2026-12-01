@@ -66,3 +66,87 @@
     transition: none;
   }
 }
+
+/* ── Atmosphere (fog, vignette, candle, grain) ─────────────────── */
+.atmo-fog,
+.atmo-vignette,
+.atmo-candle,
+.atmo-grain {
+  position: fixed;
+  pointer-events: none;
+}
+
+/* Fog: tiny canvas scaled up and blurred; oversized so blurred edges stay off-screen */
+.atmo-fog {
+  inset: -40px;
+  width: calc(100vw + 80px);
+  height: calc(100dvh + 80px);
+  z-index: var(--z-fog);
+  filter: blur(26px);
+}
+
+.atmo-vignette {
+  inset: 0;
+  z-index: var(--z-shade);
+  background: radial-gradient(
+    ellipse at center,
+    transparent 45%,
+    rgba(7, 7, 11, 0.7) 100%
+  );
+}
+
+.atmo-candle {
+  left: 0;
+  top: 0;
+  width: 620px;
+  height: 620px;
+  z-index: var(--z-candle);
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 180, 107, 0.14) 0%,
+    rgba(255, 180, 107, 0) 70%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  will-change: transform;
+  transform: translate3d(-9999px, -9999px, 0);
+}
+
+.atmo-candle--on {
+  opacity: 1;
+}
+
+.atmo-grain {
+  inset: -128px;
+  z-index: var(--z-grain);
+  opacity: 0.055;
+  background-size: 128px 128px;
+  background-repeat: repeat;
+}
+
+.atmo-grain--animated {
+  animation: atmo-grain-jitter 0.9s steps(4) infinite;
+}
+
+.atmo-grain--paused {
+  animation-play-state: paused;
+}
+
+@keyframes atmo-grain-jitter {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-37px, 23px); }
+  50%  { transform: translate(51px, -41px); }
+  75%  { transform: translate(-19px, -57px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* The shared reduced-motion override shortens durations; keep grain still instead */
+.reduce-motion .atmo-grain--animated {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atmo-grain--animated {
+    animation: none !important;
+  }
+}
