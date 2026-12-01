@@ -9,6 +9,7 @@ import type { SourceSquare } from '../core/crop';
 import { cancelSubtree, wait } from '../motion/animate';
 import { showToast } from '../motion/micro';
 import type { PreparedRun } from '../render/precompute';
+import type { PortraitView } from '../render/portrait-view';
 import { T2_KEEP_MS } from '../core/offering-lands';
 import { layoutFor, observeScenes, setLayoutLocked } from './portraits';
 
@@ -32,6 +33,8 @@ export interface AppContext {
   crop: SourceSquare | null;
   /** The prepared run (effect canvases, glow tile, overlay), or null before preparation / after release. */
   prepared: PreparedRun | null;
+  /** Tile renderer of portrait A for the current run, or null before preparation / after release. */
+  viewA: PortraitView | null;
 }
 
 /** Context passed to `depart`, including the destination. */
@@ -121,6 +124,7 @@ export function createContext(fixedSeed: number | null = null): AppContext {
     gridSize: 6,
     crop: null,
     prepared: null,
+    viewA: null,
   };
 }
 

@@ -9,7 +9,8 @@ import { getStrings } from '../../core/i18n';
 import { fadeUp, enter, wait } from '../../motion/animate';
 import { showToast } from '../../motion/micro';
 import { disposeRun, precompute, type PreparedRun } from '../../render/precompute';
-import { getPortraitCanvas } from '../portraits';
+import { createPortraitView, type PortraitView } from '../../render/portrait-view';
+import { getPortraitCanvas, getPortraitElement } from '../portraits';
 import { getEpoch, go, onSceneChange, registerScreen, type AppContext } from '../scenes';
 import type { AppState } from '../../core/state';
 
@@ -40,18 +41,18 @@ function build(root: HTMLElement): HTMLElement {
 
 /** Free the context's prepared run, if any. */
 function releaseRun(ctx: AppContext): void {
+  if (ctx.viewA) {
+    ctx.viewA.destroy();
+    ctx.viewA = null;
+  }
   if (!ctx.prepared) return;
   disposeRun(ctx.prepared);
   ctx.prepared = null;
 }
 
-/** Draw the original into portrait canvas A so the ritual starts from it. */
-function paintOriginal(run: PreparedRun): void {
-  const canvas = getPortraitCanvas('A');
-  const g = canvas.getContext('2d');
-  if (!g) return;
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(run.original, 0, 0, canvas.width, canvas.height);
+/** Create the tile view of portrait A (draws the tiled original once). */
+function createViewA(run: PreparedRun): PortraitView {
+  return createPortraitView(getPortraitCanvas('A'), getPortraitElement('A'), run);
 }
 
 const preparing = {
@@ -101,7 +102,7 @@ const preparing = {
     } else {
       ctx.prepared = run;
       ctx.session = run.session;
-      paintOriginal(run);
+      ctx.viewA = createViewA(run);
       next = 'ritual'; // PREPARED
     }
     void wait(0).then(() => {
