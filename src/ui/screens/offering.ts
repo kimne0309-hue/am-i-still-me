@@ -1,6 +1,6 @@
 /**
  * Offering screen (R2): upload card, drag-and-drop, validation toasts, Back (T0).
- * The webcam card is a placeholder until task 21 plugs in via `setWebcamHook`.
+ * The webcam card opens the webcam panel through `setWebcamHook`.
  * The decoded image lives in memory only (ctx.source); it is never stored or logged.
  */
 import { dragHasFiles } from '../../core/image-math';
@@ -48,6 +48,22 @@ function makeCard(icon: string, title: string, desc: string, cls: string): HTMLB
   return b;
 }
 
+/**
+ * Shared success path for upload and webcam: store the canvas as `ctx.source` and go to framing.
+ * Disposes the canvas instead when the epoch or scene changed meanwhile.
+ */
+export async function acceptCanvas(canvas: HTMLCanvasElement, ctx: AppContext, ep: number): Promise<void> {
+  if (ep !== getEpoch() || getScene() !== 'offering') {
+    disposeCanvas(canvas);
+    return;
+  }
+  const prev = ctx.source;
+  ctx.source = canvas;
+  // Under ?test=1 the previous source is the shared fixture; keep it alive.
+  if (prev && prev !== canvas && !window.__app) disposeCanvas(prev);
+  await go('framing', ctx);
+}
+
 /** Decode a chosen/dropped file; on success store it and go to framing, on failure toast. */
 async function handleFile(file: File, ctx: AppContext): Promise<void> {
   if (loading || isBusy() || getScene() !== 'offering') return;
@@ -56,16 +72,8 @@ async function handleFile(file: File, ctx: AppContext): Promise<void> {
   const t = getStrings();
   try {
     const img = await decodeImage(file);
-    if (ep !== getEpoch() || getScene() !== 'offering') {
-      disposeCanvas(img.canvas);
-      return;
-    }
-    const prev = ctx.source;
-    ctx.source = img.canvas;
-    // Under ?test=1 the previous source is the shared fixture; keep it alive.
-    if (prev && prev !== img.canvas && !window.__app) disposeCanvas(prev);
     loading = false;
-    await go('framing', ctx);
+    await acceptCanvas(img.canvas, ctx, ep);
   } catch (e) {
     if (ep !== getEpoch()) return;
     showToast(e instanceof ImageError && e.kind === 'too-large' ? t.error_too_large : t.error_bad_file);

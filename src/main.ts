@@ -8,7 +8,8 @@ import { parseQuery } from './core/leave';
 import { initPortraits, observeScenes } from './ui/portraits';
 import { createContext, installErrorHandlers, jump, mountScenes } from './ui/scenes';
 import { registerLanding } from './ui/screens/landing';
-import { registerOffering } from './ui/screens/offering';
+import { registerOffering, setWebcamHook } from './ui/screens/offering';
+import { openWebcamPanel } from './ui/components/webcam-panel';
 import { mountLeave } from './ui/components/leave-button';
 import { installTestHooks } from './ui/test-hooks';
 
@@ -26,6 +27,7 @@ if (app) {
 }
 registerLanding();
 registerOffering();
+setWebcamHook(openWebcamPanel);
 installErrorHandlers(ctx);
 mountLeave(ctx);
 if (query.test) installTestHooks(ctx);

@@ -546,3 +546,97 @@ body.is-busy [data-scene] {
     text-align: left;
   }
 }
+
+/* ── Webcam panel (R3) ─────────────────────────────────────────── */
+.is-webcam:not(.is-webcam-error) .offering__cards,
+.is-webcam:not(.is-webcam-error) .offering__hint {
+  display: none;
+}
+.webcam {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.4dvh, 26px);
+  width: 100%;
+}
+.webcam__frame {
+  position: relative;
+  width: min(60vmin, 40dvh, 420px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--mist-2);
+  border-radius: 18px;
+  background: var(--ink);
+}
+.webcam__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: -1 1; /* mirrored preview */
+}
+.webcam__count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: var(--fw-light);
+  font-size: var(--fs-hero);
+  color: var(--bone);
+  text-shadow: 0 0 24px var(--ghost-dim);
+  pointer-events: none;
+}
+.webcam__message {
+  max-width: 32ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--fs-body);
+  color: var(--ash);
+  text-wrap: balance;
+}
+.webcam__message:focus {
+  outline: none;
+}
+.webcam__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+.webcam__capture {
+  min-height: 48px;
+  padding: 0 var(--sp-4);
+  border: 1px solid rgba(232, 228, 218, 0.72);
+  border-radius: 999px;
+  background: rgba(232, 228, 218, 0.04);
+  color: var(--bone);
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.webcam__capture:hover:not(:disabled) {
+  border-color: var(--ghost);
+  box-shadow: 0 0 26px var(--ghost-dim);
+}
+.webcam__capture:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.webcam__capture:focus-visible,
+.webcam__cancel:focus-visible {
+  outline: 2px solid var(--ghost);
+  outline-offset: 4px;
+}
+@media (max-height: 700px) {
+  .webcam__frame {
+    width: min(60vmin, 34dvh, 340px);
+  }
+}

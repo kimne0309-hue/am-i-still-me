@@ -117,6 +117,22 @@ export interface Strings {
   error_too_large: string;
   /** "The mirror cannot open its eye. Camera access was denied." */
   error_camera_denied: string;
+  /** "The mirror finds no eye to open. No camera was found." */
+  error_camera_missing: string;
+  /** "The mirror cannot open its eye. Try again, or offer a photograph." */
+  error_camera_generic: string;
+  /** "Capture" */
+  webcam_capture: string;
+  /** "Cancel" */
+  webcam_cancel: string;
+  /** "The mirror is waking…" */
+  webcam_starting: string;
+  /** "Your reflection, live" (video label) */
+  webcam_preview_label: string;
+  /** "Capturing in" (screen reader, followed by the digit) */
+  webcam_countdown_sr: string;
+  /** "Captured." (screen reader) */
+  webcam_captured_sr: string;
   /** "The mirror clouded over. Try again." */
   error_prepare: string;
   /** "The ritual was interrupted." */
@@ -203,6 +219,14 @@ export const EN: Strings = {
   error_too_large: 'The mirror cannot see this. (too large)',
   error_camera_denied:
     'The mirror cannot open its eye. Camera access was denied.',
+  error_camera_missing: 'The mirror finds no eye to open. No camera was found.',
+  error_camera_generic: 'The mirror cannot open its eye. Try again, or offer a photograph.',
+  webcam_capture: 'Capture',
+  webcam_cancel: 'Cancel',
+  webcam_starting: 'The mirror is waking\u2026',
+  webcam_preview_label: 'Your reflection, live',
+  webcam_countdown_sr: 'Capturing in',
+  webcam_captured_sr: 'Captured.',
   error_prepare: 'The mirror clouded over. Try again.',
   error_ritual: 'The ritual was interrupted.',
   error_download: 'Long-press to save.',

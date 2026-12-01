@@ -31,7 +31,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 ## Phase 4 — Landing and offering
 - [x] 19. Landing screen + entrance (R1) + T1 Ink Drop (ring, clip-path reveal, overlap).
 - [x] 20. `render/image.ts` + upload card + drag-and-drop + validation toasts (R2) + E3 fixtures.
-- [ ] 21. Webcam panel (R3): mirrored preview, 3-2-1 pop countdown, capture, track cleanup, denial message.
+- [x] 21. Webcam panel (R3): mirrored preview, 3-2-1 pop countdown, capture, track cleanup, denial message.
 
 ## Phase 5 — Framing
 - [ ] 22. Framing screen: pan/zoom, size radiogroup (M7, arrows), grid preview. (R4.1–3)
