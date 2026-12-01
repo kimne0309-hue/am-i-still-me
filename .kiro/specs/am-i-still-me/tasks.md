@@ -35,7 +35,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 
 ## Phase 5 — Framing
 - [x] 22. Framing screen: pan/zoom, size radiogroup (M7, arrows), grid preview. (R4.1–3)
-- [ ] 23. T2 Offering Lands: gravity drop + jelly squash + dust + thud + shake.
+- [x] 23. T2 Offering Lands: gravity drop + jelly squash + dust + thud + shake.
 
 ## Phase 6 — Ghosts and the portrait renderer
 - [ ] 24. `render/effects.ts` v2 formulas + P10, P15. (R5)

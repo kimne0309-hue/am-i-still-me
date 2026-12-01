@@ -9,10 +9,15 @@ import { decodeImage, disposeCanvas, ImageError } from '../../render/image';
 import { enter, cardIn, fadeUp, leave, outDown } from '../../motion/animate';
 import { showToast, squishy, tilt } from '../../motion/micro';
 import { dropLetters, restoreText } from '../../motion/text';
-import { getEpoch, getScene, go, isBusy, registerScreen, type AppContext } from '../scenes';
+import { getEpoch, getScene, go, isBusy, registerScreen, type AppContext, type DepartContext } from '../scenes';
+import { offeringLandsDepart } from '../transitions/offering-lands';
 
 let webcamHook: ((ctx: AppContext) => void) | null = null;
 let loading = false;
+
+/** Where the accepted image came from; T2 animates the matching card away. */
+export type ImageOrigin = 'upload' | 'webcam';
+let lastOrigin: ImageOrigin = 'upload';
 
 /** Task 21 hook: called when the "Look into the mirror" card is activated. */
 export function setWebcamHook(hook: ((ctx: AppContext) => void) | null): void {
@@ -52,11 +57,17 @@ function makeCard(icon: string, title: string, desc: string, cls: string): HTMLB
  * Shared success path for upload and webcam: store the canvas as `ctx.source` and go to framing.
  * Disposes the canvas instead when the epoch or scene changed meanwhile.
  */
-export async function acceptCanvas(canvas: HTMLCanvasElement, ctx: AppContext, ep: number): Promise<void> {
+export async function acceptCanvas(
+  canvas: HTMLCanvasElement,
+  ctx: AppContext,
+  ep: number,
+  origin: ImageOrigin = 'upload',
+): Promise<void> {
   if (ep !== getEpoch() || getScene() !== 'offering') {
     disposeCanvas(canvas);
     return;
   }
+  lastOrigin = origin;
   const prev = ctx.source;
   ctx.source = canvas;
   // Under ?test=1 the previous source is the shared fixture; keep it alive.
@@ -208,10 +219,17 @@ const offering = {
     if (ep !== getEpoch()) return;
   },
 
-  /** T0: elements `outDown` with a 40 ms stagger. */
-  async depart(ep: number): Promise<void> {
+  /** T0: elements `outDown` with a 40 ms stagger. To framing: T2 (the chosen card shrinks away). */
+  async depart(ep: number, ctx: DepartContext): Promise<void> {
     const root = sceneRoot();
     if (!root) return;
+    if (ctx.to === 'framing') {
+      const chosen = root.querySelector<HTMLElement>(
+        lastOrigin === 'webcam' ? '.offer-card--webcam' : '.offer-card--upload',
+      );
+      await offeringLandsDepart(ep, root, chosen);
+      return;
+    }
     const els = Array.from(
       root.querySelectorAll<HTMLElement>('.offering__title, .offer-card, .offering__hint, .offering__back, .offering__privacy'),
     );

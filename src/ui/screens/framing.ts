@@ -22,7 +22,9 @@ import { squishy } from '../../motion/micro';
 import { dropLetters, restoreText } from '../../motion/text';
 import { subscribe, type TickFn } from '../../motion/ticker';
 import { getPortraitCanvas, getPortraitElement } from '../portraits';
-import { getEpoch, go, isBusy, onSceneChange, registerScreen, type AppContext } from '../scenes';
+import type { FramingDelays } from '../../core/offering-lands';
+import { getEpoch, getPreviousScene, go, isBusy, onSceneChange, registerScreen, type AppContext } from '../scenes';
+import { offeringLandsArrive } from '../transitions/offering-lands';
 
 const SIZES: readonly number[] = [4, 6, 8];
 const KEY_PAN_STEP = 0.05;
@@ -433,32 +435,48 @@ function start(ctx: AppContext): void {
 
 // ── Entrance / departure (task 23 replaces or extends the entrance) ──────────
 
-function enterTitle(root: HTMLElement): Promise<unknown> {
+/** Delays used by the simple entrance (BACK from preparing, `jump('framing')`). */
+const SIMPLE_DELAYS: FramingDelays = {
+  title: 0,
+  sizeCardsBase: 300,
+  sizeCardStep: 80,
+  begin: 560,
+  back: 640,
+  zoom: 200,
+  grid: 400,
+};
+
+function enterTitle(root: HTMLElement, d: FramingDelays): Promise<unknown> {
   const title = q(root, '.framing__title');
   if (!title) return Promise.resolve();
   restoreText(title);
   title.textContent = getStrings().framing_title;
-  return dropLetters(title, { stagger: 26, delay: 0 });
+  return dropLetters(title, { stagger: 26, delay: d.title });
 }
 
-function enterSizeCards(root: HTMLElement): Promise<unknown>[] {
-  return cards(root).map((c, i) => enter(c, cardIn, { ease: 'pop', delay: 300 + i * 80 }));
+function enterSizeCards(root: HTMLElement, d: FramingDelays): Promise<unknown>[] {
+  return cards(root).map((c, i) => enter(c, cardIn, { ease: 'pop', delay: d.sizeCardsBase + i * d.sizeCardStep }));
 }
 
-function enterBegin(root: HTMLElement): Promise<unknown>[] {
+function enterBegin(root: HTMLElement, d: FramingDelays): Promise<unknown>[] {
   const out: Promise<unknown>[] = [];
   const begin = q(root, '.framing__begin');
   const back = q(root, '.framing__back');
   const zoom = q(root, '.framing__zoom');
-  if (begin) out.push(enter(begin, popIn, { ease: 'pop', delay: 560 }));
-  if (back) out.push(enter(back, fadeUp, { ease: 'gentle', delay: 640 }));
-  if (zoom) out.push(enter(zoom, fadeUp, { ease: 'gentle', delay: 200 }));
+  if (begin) out.push(enter(begin, popIn, { ease: 'pop', delay: d.begin }));
+  if (back) out.push(enter(back, fadeUp, { ease: 'gentle', delay: d.back }));
+  if (zoom) out.push(enter(zoom, fadeUp, { ease: 'gentle', delay: d.zoom }));
   return out;
 }
 
-function enterGrid(): Promise<unknown>[] {
+function enterGrid(d: FramingDelays): Promise<unknown>[] {
   const g = gridCanvas;
-  return g ? [enter(g, [{ opacity: 0 }, { opacity: 0.9 }], { ease: 'gentle', delay: 400 })] : [];
+  return g ? [enter(g, [{ opacity: 0 }, { opacity: 0.9 }], { ease: 'gentle', delay: d.grid })] : [];
+}
+
+/** All framing UI entrances (title, size cards, BEGIN/Back/zoom, grid preview) with the given delays. */
+function enterUi(root: HTMLElement, d: FramingDelays): Promise<unknown>[] {
+  return [enterTitle(root, d), ...enterSizeCards(root, d), ...enterBegin(root, d), ...enterGrid(d)];
 }
 
 const framing = {
@@ -488,7 +506,12 @@ const framing = {
     paintPortrait();
     selectSize(root, ctx, SIZES.includes(ctx.gridSize) ? ctx.gridSize : 6, { animate: false, focus: false });
 
-    await Promise.all([enterTitle(root), ...enterSizeCards(root), ...enterBegin(root), ...enterGrid()]);
+    if (getPreviousScene() === 'offering') {
+      // T2: portrait A falls and lands; the UI follows the T2 timeline.
+      await offeringLandsArrive(ep, (d) => enterUi(root, d));
+    } else {
+      await Promise.all(enterUi(root, SIMPLE_DELAYS));
+    }
     if (ep !== getEpoch()) return;
   },
 

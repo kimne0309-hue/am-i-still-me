@@ -8,6 +8,7 @@ import { mulberry32 } from '../core/rng';
 import type { SourceSquare } from '../core/crop';
 import { cancelSubtree, wait } from '../motion/animate';
 import { showToast } from '../motion/micro';
+import { T2_KEEP_MS } from '../core/offering-lands';
 import { layoutFor, observeScenes, setLayoutLocked } from './portraits';
 
 /** Minimal, extendable application context handed to every screen. */
@@ -66,6 +67,12 @@ const SCENE_LABELS: Readonly<Record<AppState, string>> = {
   restored: 'Restored',
 };
 
+/** Extra keep time for specific transitions (overrides {@link KEEP} for that pair). */
+function keepFor(from: AppState, to: AppState): number {
+  if (from === 'offering' && to === 'framing') return T2_KEEP_MS;
+  return KEEP[from];
+}
+
 const NOOP_SCREEN: Screen = {
   arrive: () => Promise.resolve(),
   depart: () => Promise.resolve(),
@@ -77,6 +84,7 @@ let prepareHook: ((to: AppState, ctx: AppContext) => void | Promise<void>) | nul
 let EPOCH = 0;
 let busy = false;
 let current: AppState = 'landing';
+let previous: AppState | null = null;
 let showToken = 0;
 let errorsInstalled = false;
 
@@ -125,6 +133,14 @@ export function onSceneChange(cb: (scene: AppState) => void): () => void {
 /** The scene that is currently shown. */
 export function getScene(): AppState {
   return current;
+}
+
+/**
+ * The scene the current arrival came from, or null after `jump()` / first load.
+ * Valid while the destination's `arrive` runs.
+ */
+export function getPreviousScene(): AppState | null {
+  return previous;
 }
 
 /** True while a transition is running (input locked). */
@@ -244,7 +260,8 @@ export async function go(to: AppState, ctx: AppContext): Promise<void> {
     if (prepareHook) await prepareHook(to, ctx);
     if (ep !== EPOCH) return;
     ctx.state = to;
-    show(to, { keep: from, keepMs: KEEP[from] });
+    previous = from;
+    show(to, { keep: from, keepMs: keepFor(from, to) });
     setLayoutLocked(false);
     layoutFor(to);
     await screenFor(to).arrive(ep, ctx);
@@ -278,6 +295,7 @@ export async function jump(name: AppState, ctx: AppContext): Promise<void> {
   lock(true);
   setLayoutLocked(false);
   ctx.state = name;
+  previous = null;
   show(name);
   layoutFor(name);
   try {

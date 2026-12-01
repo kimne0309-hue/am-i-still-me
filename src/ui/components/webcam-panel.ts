@@ -141,7 +141,7 @@ async function capture(s: Session, t: Strings): Promise<void> {
     return;
   }
   closePanel(s, false); // stops all tracks before leaving the scene
-  await acceptCanvas(canvas, ctx, ep);
+  await acceptCanvas(canvas, ctx, ep, 'webcam');
 }
 
 function button(label: string, cls: string): HTMLButtonElement {
