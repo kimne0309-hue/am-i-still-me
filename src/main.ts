@@ -4,6 +4,7 @@
 import './styles/base.css';
 import './styles/screens.css';
 import { mountAtmosphere } from './render/atmosphere';
+import { mountFx } from './render/fx';
 import { parseQuery } from './core/leave';
 import { initPortraits, observeScenes } from './ui/portraits';
 import { createContext, installErrorHandlers, jump, mountScenes } from './ui/scenes';
@@ -21,6 +22,7 @@ const ctx = createContext(query.seed);
 
 mountAtmosphere(document.body);
 initPortraits(document.body);
+mountFx(document.body);
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (app) {

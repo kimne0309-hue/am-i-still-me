@@ -10,6 +10,7 @@ import { cancelSubtree, wait } from '../motion/animate';
 import { showToast } from '../motion/micro';
 import type { PreparedRun } from '../render/precompute';
 import type { PortraitView } from '../render/portrait-view';
+import { clear as clearFx } from '../render/fx';
 import { T2_KEEP_MS } from '../core/offering-lands';
 import { layoutFor, observeScenes, setLayoutLocked } from './portraits';
 
@@ -233,6 +234,7 @@ function focusHeading(name: AppState): void {
 }
 
 function cancelScriptAnimations(): void {
+  clearFx();
   for (const a of document.getAnimations()) {
     if (a instanceof CSSAnimation || a instanceof CSSTransition) continue;
     a.cancel();
