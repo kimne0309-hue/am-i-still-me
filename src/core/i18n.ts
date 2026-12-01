@@ -73,6 +73,10 @@ export interface Strings {
   ritual_portrait_label: string;
   /** Accessible name of the AUTO / SOUND toggles group. */
   ritual_toggles_label: string;
+  /** Log line after a replacement; `{k}` = piece number, `{r}` = row, `{c}` = column (all 1-based). */
+  ritual_log_piece: string;
+  /** Screen-reader announcement; `{n}` = parts remaining, `{total}` = N². */
+  ritual_announce: string;
 
   // Question 1
   /** "Every part of you has been replaced. Are you still you?" */
@@ -206,6 +210,8 @@ export const EN: Strings = {
   ritual_sound: 'Sound',
   ritual_portrait_label: 'Your portrait, {n} of {total} original parts remaining',
   ritual_toggles_label: 'Ritual options',
+  ritual_log_piece: 'Piece {k} · row {r}, column {c} · replaced.',
+  ritual_announce: '{n} of {total} original parts remaining',
 
   // Question 1
   question1_text:

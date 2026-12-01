@@ -9,7 +9,14 @@
  * the crack at 500, controls pop at 760 + i·90. Input unlocks when the last control has appeared.
  */
 import { getStrings } from '../../core/i18n';
-import { dropIn, enter, fadeIn, popIn, wait } from '../../motion/animate';
+import { makeLogPicker } from '../../core/endings';
+import { mulberry32 } from '../../core/rng';
+import { sessionReducer } from '../../core/state';
+import { fillTemplate, isPoeticTurn, remaining, shouldAnnounce } from '../../core/swap-math';
+import { anim, dropIn, enter, fadeIn, popIn, wait } from '../../motion/animate';
+import type { PortraitView } from '../../render/portrait-view';
+import { setOdometer } from '../components/odometer';
+import { swapTile } from '../ritual/swap';
 import { squishy } from '../../motion/micro';
 import { getPortraitCanvas, getPortraitElement } from '../portraits';
 import { playCrack } from '../transitions/shatter-in';
@@ -30,12 +37,98 @@ function q<T extends HTMLElement>(root: HTMLElement, sel: string): T | null {
   return root.querySelector<T>(sel);
 }
 
+/** Context of the ritual that is currently shown (set by `arrive`). */
+let activeCtx: AppContext | null = null;
+let pickerView: PortraitView | null = null;
+let pickLine: (() => string) | null = null;
+
+/** Log line entrance (M5-like word float for the whole line). */
+const LOG_FLOAT: Keyframe[] = [
+  { opacity: 0, transform: 'translateY(12px)', filter: 'blur(6px)' },
+  { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' },
+];
+
+/** The no-repeat poetic log picker of the current run, seeded from the run seed. */
+function logPicker(ctx: AppContext, view: PortraitView): () => string {
+  if (!pickLine || pickerView !== view) {
+    pickLine = makeLogPicker(mulberry32((ctx.session.seed ^ 0x5bd1e995) >>> 0));
+    pickerView = view;
+  }
+  return pickLine;
+}
+
+/** Update counter, progress, aria values, portrait label and the REPLACE button from the session. */
+function updateCounter(root: HTMLElement, ctx: AppContext, animate: boolean): void {
+  const t = getStrings();
+  const total = ctx.gridSize * ctx.gridSize;
+  const left = remaining(total, ctx.session.replacedCount);
+  const odo = q(root, '.ritual__odometer');
+  if (odo) setOdometer(odo, String(left), animate);
+  const tot = q(root, '.ritual__total');
+  if (tot) tot.textContent = String(total);
+  const progress = q(root, '.ritual__progress');
+  if (progress) {
+    progress.setAttribute('aria-valuemax', String(total));
+    progress.setAttribute('aria-valuenow', String(total - left));
+  }
+  const fill = q(root, '.ritual__progress-fill');
+  if (fill) fill.style.transform = `scaleX(${total > 0 ? (total - left) / total : 0})`;
+  getPortraitCanvas('A').setAttribute(
+    'aria-label',
+    fillTemplate(t.ritual_portrait_label, { n: left, total }),
+  );
+  const replace = q<HTMLButtonElement>(root, '.ritual__replace');
+  if (replace) replace.disabled = left === 0;
+}
+
 /**
- * Handler of REPLACE A PIECE (and the R shortcut). The tile swap (M13) is implemented in task 29;
- * until then activating the button does nothing.
+ * Handler of REPLACE A PIECE (and the R shortcut): replace the next piece in the replacement order
+ * with the M13 swap, update the session, counter, progress, log line and live region.
+ * Ignored while a transition runs or when every piece is replaced. Overlapping swaps are safe.
+ * `fast` selects the fast swap variant (used by auto mode).
  */
-export function onReplace(): void {
-  // Intentionally empty: the swap choreography is added by the swap task.
+export function onReplace(opts: { fast?: boolean } = {}): void {
+  const ctx = activeCtx;
+  const root = sceneRoot();
+  const view = ctx?.viewA;
+  if (!ctx || !root || !view || isBusy()) return;
+  const total = ctx.gridSize * ctx.gridSize;
+  const done = ctx.session.replacedCount;
+  if (done >= total) return;
+  const piece = ctx.session.replacementOrder[done];
+  if (piece === undefined) return;
+
+  const ep = getEpoch();
+  ctx.session = sessionReducer(ctx.session, { type: 'PIECE_REPLACED' });
+  const k = ctx.session.replacedCount;
+  updateCounter(root, ctx, true);
+
+  // Log line: piece line, except every 4th replacement (poetic pool).
+  const log = q(root, '.ritual__log');
+  if (log) {
+    const tile = view.getTile(piece);
+    log.textContent = isPoeticTurn(k)
+      ? logPicker(ctx, view)()
+      : fillTemplate(getStrings().ritual_log_piece, { k, r: tile.row + 1, c: tile.col + 1 });
+    log.getAnimations().forEach((a) => a.cancel());
+    void anim(log, LOG_FLOAT, { ease: 'gentle' });
+  }
+
+  // Live region: at most every 5 pieces, and on the last.
+  if (shouldAnnounce(k, total)) {
+    const live = q(root, '.ritual__live');
+    if (live) {
+      live.textContent = fillTemplate(getStrings().ritual_announce, { n: remaining(total, k), total });
+    }
+  }
+
+  const canvasW = getPortraitCanvas('A').getBoundingClientRect().width;
+  void swapTile(view, piece, {
+    fast: opts.fast === true,
+    toFace: 'ghost',
+    isCurrent: () => ep === getEpoch() && ctx.viewA === view,
+    tileSize: canvasW / view.gridSize / 2,
+  });
 }
 
 function makeToggle(cls: string, label: string, checked: boolean): HTMLButtonElement {
@@ -123,29 +216,18 @@ function build(root: HTMLElement): void {
   const log = document.createElement('p');
   log.className = 'ritual__log';
 
-  wrap.append(counter, slot, progress, controls, log);
+  const live = document.createElement('div');
+  live.className = 'sr-only ritual__live';
+  live.setAttribute('role', 'status');
+  live.setAttribute('aria-live', 'polite');
+
+  wrap.append(counter, slot, progress, controls, log, live);
   root.append(wrap);
 }
 
 /** Fill the counter, progress and portrait label from the session (nothing animated here). */
 function syncValues(root: HTMLElement, ctx: AppContext): void {
-  const total = ctx.gridSize * ctx.gridSize;
-  const remaining = Math.max(0, total - ctx.session.replacedCount);
-  const num = q(root, '.ritual__num');
-  const tot = q(root, '.ritual__total');
-  if (num) num.textContent = String(remaining);
-  if (tot) tot.textContent = String(total);
-  const progress = q(root, '.ritual__progress');
-  if (progress) {
-    progress.setAttribute('aria-valuemax', String(total));
-    progress.setAttribute('aria-valuenow', String(total - remaining));
-  }
-  const fill = q(root, '.ritual__progress-fill');
-  if (fill) fill.style.transform = `scaleX(${total > 0 ? (total - remaining) / total : 0})`;
-  getPortraitCanvas('A').setAttribute(
-    'aria-label',
-    getStrings().ritual_portrait_label.replace('{n}', String(remaining)).replace('{total}', String(total)),
-  );
+  updateCounter(root, ctx, false);
 }
 
 const ritual = {
@@ -168,7 +250,12 @@ const ritual = {
     const view = ctx.viewA;
     if (!view) return;
     ctx.gridSize = view.gridSize;
+    activeCtx = ctx;
     syncValues(root, ctx);
+    if (ctx.session.replacedCount === 0) {
+      const logEl = q(root, '.ritual__log');
+      if (logEl) logEl.textContent = '';
+    }
 
     const counter = q(root, '.ritual__counter');
     const progress = q(root, '.ritual__progress');
