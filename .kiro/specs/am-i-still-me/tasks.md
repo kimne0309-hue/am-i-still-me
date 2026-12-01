@@ -51,7 +51,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 ## Phase 8 — The paradox
 - [x] 31. Question screen + T4 Candle Snuff (dim, shade, shake, toll, smoke, letters, answers). (R7)
 - [x] 32. Second Ship + T5 The Split + fly-back (motion.md §6) + captions + 2×2 answers + stacked mobile layout. (R8)
-- [ ] 33. Verdict + T6 Fog Swallow + endings (text in DOM **before** layout), bob, wound accent, seed line. (R9, R15.2)
+- [x] 33. Verdict + T6 Fog Swallow + endings (text in DOM **before** layout), bob, wound accent, seed line. (R9, R15.2)
 
 ## Phase 9 — Keepsake and replay
 - [ ] 34. Certificate PNG + download fallback. (R10)

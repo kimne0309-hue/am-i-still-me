@@ -34,8 +34,10 @@ export interface FloatWordsOptions {
  * Split text into `.wd > .ltr` spans (words never break mid-word).
  * Sets `aria-label` and caches original text in `data-text`.
  * Letter spans are `aria-hidden="true"`.
+ * Exported so a screen can split its text early (before layout is measured) and get the
+ * same line breaks the later {@link dropLetters} call will produce.
  */
-function splitLetters(el: HTMLElement, text: string): HTMLElement[] {
+export function splitLetters(el: HTMLElement, text: string): HTMLElement[] {
   el.setAttribute('aria-label', text);
   el.dataset.text = text;
   el.innerHTML = '';
@@ -74,8 +76,9 @@ function splitLetters(el: HTMLElement, text: string): HTMLElement[] {
  * Split text into `.wd` word spans (no inner letter spans).
  * Sets `aria-label` and caches original text in `data-text`.
  * Word spans are `aria-hidden="true"`.
+ * Exported for the same early-split reason as {@link splitLetters}.
  */
-function splitWords(el: HTMLElement, text: string): HTMLElement[] {
+export function splitWords(el: HTMLElement, text: string): HTMLElement[] {
   el.setAttribute('aria-label', text);
   el.dataset.text = text;
   el.innerHTML = '';

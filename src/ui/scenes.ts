@@ -13,7 +13,7 @@ import type { PortraitView } from '../render/portrait-view';
 import { clear as clearFx } from '../render/fx';
 import { T2_KEEP_MS } from '../core/offering-lands';
 import { B_POP_DELAY_MS } from '../core/split';
-import { layoutFor, observeScenes, setLayoutLocked } from './portraits';
+import { layoutFor, observeScenes, setLayoutLocked, type LayoutOptions } from './portraits';
 
 /** Minimal, extendable application context handed to every screen. */
 export interface AppContext {
@@ -48,6 +48,17 @@ export type DepartContext = AppContext & { to: AppState };
 export interface Screen {
   arrive(ep: number, ctx: AppContext): Promise<void>;
   depart(ep: number, ctx: DepartContext): Promise<void>;
+  /**
+   * Optional, synchronous: put the scene's text into the DOM. Runs after the scene is shown and
+   * BEFORE portrait slots are measured, so the layout already includes the final content.
+   */
+  prepareContent?(ctx: AppContext): void;
+}
+
+/** Layout options for a scene: the verdict layout depends on Answer 2. */
+function layoutOptsFor(scene: AppState, ctx: AppContext): LayoutOptions {
+  const a2 = ctx.session.answer2;
+  return scene === 'verdict' && a2 !== undefined ? { answer2: a2 } : {};
 }
 
 /** Milliseconds the origin scene stays visible after the destination is shown. */
@@ -277,6 +288,7 @@ export async function go(to: AppState, ctx: AppContext): Promise<void> {
     previous = from;
     show(to, { keep: from, keepMs: keepFor(from, to) });
     setLayoutLocked(false);
+    screenFor(to).prepareContent?.(ctx);
     // T3: the portrait glides (FLIP, gentle) from the preparing slot to the ritual slot.
     // T4: the portrait glides from the ritual slot to the question slot.
     const glide = (from === 'preparing' && to === 'ritual') || (from === 'ritual' && to === 'question1');
@@ -284,7 +296,7 @@ export async function go(to: AppState, ctx: AppContext): Promise<void> {
       // T5: A glides to its slot, B pops in after 380 ms.
       layoutFor(to, { animate: true, ease: 'gentle', delays: { B: B_POP_DELAY_MS } });
     } else {
-      layoutFor(to, glide ? { animate: true, ease: 'gentle' } : {});
+      layoutFor(to, glide ? { animate: true, ease: 'gentle' } : layoutOptsFor(to, ctx));
     }
     await screenFor(to).arrive(ep, ctx);
     if (ep === EPOCH) focusHeading(to);
@@ -319,7 +331,8 @@ export async function jump(name: AppState, ctx: AppContext): Promise<void> {
   ctx.state = name;
   previous = null;
   show(name);
-  layoutFor(name);
+  screenFor(name).prepareContent?.(ctx);
+  layoutFor(name, layoutOptsFor(name, ctx));
   try {
     await screenFor(name).arrive(ep, ctx);
     if (ep === EPOCH) focusHeading(name);

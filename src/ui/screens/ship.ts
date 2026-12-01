@@ -20,7 +20,10 @@ import {
   splitTimeline,
 } from '../../core/split';
 import { sessionReducer, type SessionData } from '../../core/state';
-import { cancelSubtree, enter, popIn, wait } from '../../motion/animate';
+import { T6 } from '../../core/verdict';
+import { cancelSubtree, enter, leave, outDown, popIn, wait } from '../../motion/animate';
+import { mistIn } from '../transitions/mist-wall';
+import { sound } from '../transitions/hooks';
 import { dropLetters } from '../../motion/text';
 import { squishy } from '../../motion/micro';
 import { createPortraitView } from '../../render/portrait-view';
@@ -34,6 +37,7 @@ import {
   registerScreen,
   setPrepareHook,
   type AppContext,
+  type DepartContext,
 } from '../scenes';
 import { hideShade } from '../transitions/shade';
 import { runFlyBack } from '../transitions/split';
@@ -242,9 +246,24 @@ const ship = {
     await Promise.all(jobs);
   },
 
-  /** T6 (task 33) owns the leaving choreography. */
-  depart(): Promise<void> {
-    return Promise.resolve();
+  /**
+   * T6 ship side: the ship UI fades (300 ms, stagger 30) while the mist wall rises (800 ms) with a
+   * whoosh. Resolves at +720 ms, when the verdict may be laid out under the mist.
+   */
+  async depart(ep: number, ctx: DepartContext): Promise<void> {
+    if (ctx.to !== 'verdict') return;
+    const root = sceneRoot();
+    if (!root) return;
+    sound('whoosh');
+    void mistIn();
+    const els = Array.from(
+      root.querySelectorAll<HTMLElement>('.ship__intro, .ship__caption, .ship__question, .ship__answer'),
+    );
+    const fades = els.map((el, i) =>
+      leave(el, outDown, { ease: 'out', dur: T6.SHIP_FADE_MS, delay: i * T6.SHIP_STAGGER_MS }),
+    );
+    await Promise.all([wait(T6.LAYOUT_AT_MS), ...fades]);
+    if (ep !== getEpoch()) return;
   },
 };
 
