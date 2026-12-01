@@ -27,6 +27,8 @@ export interface Strings {
   offering_webcam_desc: string;
   /** "Back" */
   offering_back: string;
+  /** "Or drop a photograph anywhere" */
+  offering_drop_hint: string;
 
   // Framing
   /** "Frame your reflection" */
@@ -146,6 +148,7 @@ export const EN: Strings = {
   offering_webcam_title: 'Look into the mirror',
   offering_webcam_desc: 'Take a photo with your camera',
   offering_back: 'Back',
+  offering_drop_hint: 'Or drop a photograph anywhere',
 
   // Framing
   framing_title: 'Frame your reflection',

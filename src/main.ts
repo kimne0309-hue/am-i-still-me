@@ -8,6 +8,7 @@ import { parseQuery } from './core/leave';
 import { initPortraits, observeScenes } from './ui/portraits';
 import { createContext, installErrorHandlers, jump, mountScenes } from './ui/scenes';
 import { registerLanding } from './ui/screens/landing';
+import { registerOffering } from './ui/screens/offering';
 import { mountLeave } from './ui/components/leave-button';
 import { installTestHooks } from './ui/test-hooks';
 
@@ -24,6 +25,7 @@ if (app) {
   observeScenes();
 }
 registerLanding();
+registerOffering();
 installErrorHandlers(ctx);
 mountLeave(ctx);
 if (query.test) installTestHooks(ctx);
