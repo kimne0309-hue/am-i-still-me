@@ -23,13 +23,14 @@ export type LayoutAnswer2 = 'ghost' | 'reassembled' | 'neither' | 'both';
 
 /**
  * Which portraits are visible for a scene, in which slot, and at what opacity.
- * Scenes not listed (landing, offering, preparing) show no portrait.
+ * Scenes not listed (landing, offering) show no portrait; preparing keeps portrait A in its slot.
  * Verdict uses the single slot A: ghost → A, reassembled → B, both → A plus B at 50%,
  * neither → the empty fog frame E.
  */
 export function slotsFor(scene: AppState, answer2?: LayoutAnswer2): readonly PortraitPlacement[] {
   switch (scene) {
     case 'framing':
+    case 'preparing':
     case 'ritual':
     case 'question1':
     case 'restoring':

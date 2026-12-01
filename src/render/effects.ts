@@ -133,12 +133,17 @@ export function negativeBlur(img: PixelImage): PixelImage {
   return out;
 }
 
+/** Period (in rows) of the darkened scanline rows of the Static effect for an image `w` wide. */
+export function staticRowStep(w: number): number {
+  return Math.max(2, Math.round(3 * (w / 512)));
+}
+
 /** Static: luminance-weighted noise with darkened scanline rows. */
 export function staticNoise(img: PixelImage, rng: Rng): PixelImage {
   const { width: w, height: h } = img;
   const src = img.data;
   const { data, out } = makeOut(img);
-  const rowStep = Math.max(2, Math.round(3 * (w / 512)));
+  const rowStep = staticRowStep(w);
   for (let y = 0; y < h; y++) {
     const rowMul = y % rowStep === 0 ? 0.72 : 1;
     for (let x = 0; x < w; x++) {

@@ -8,6 +8,7 @@ import { mulberry32 } from '../core/rng';
 import type { SourceSquare } from '../core/crop';
 import { cancelSubtree, wait } from '../motion/animate';
 import { showToast } from '../motion/micro';
+import type { PreparedRun } from '../render/precompute';
 import { T2_KEEP_MS } from '../core/offering-lands';
 import { layoutFor, observeScenes, setLayoutLocked } from './portraits';
 
@@ -29,6 +30,8 @@ export interface AppContext {
   gridSize: number;
   /** Final crop of `source` chosen on the framing screen (source pixels), or null before framing. */
   crop: SourceSquare | null;
+  /** The prepared run (effect canvases, glow tile, overlay), or null before preparation / after release. */
+  prepared: PreparedRun | null;
 }
 
 /** Context passed to `depart`, including the destination. */
@@ -117,6 +120,7 @@ export function createContext(fixedSeed: number | null = null): AppContext {
     source: null,
     gridSize: 6,
     crop: null,
+    prepared: null,
   };
 }
 

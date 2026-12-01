@@ -757,3 +757,26 @@ body.is-busy [data-scene] {
   justify-content: center;
   gap: var(--sp-3);
 }
+
+/* ── Preparing (R4.4): portrait A stays in its slot, a quiet line below ── */
+.preparing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2dvh, 22px);
+  width: 100%;
+  text-align: center;
+}
+.preparing__slot {
+  flex: none;
+  width: var(--slot-framing);
+  height: var(--slot-framing);
+}
+.preparing__line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--fw-light);
+  font-size: var(--fs-body);
+  color: var(--ash);
+}

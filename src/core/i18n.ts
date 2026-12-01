@@ -56,6 +56,10 @@ export interface Strings {
   /** Accessible label of the portrait canvas while framing */
   framing_portrait_label: string;
 
+  // Preparing
+  /** "The mirror is listening…" (quiet loading line) */
+  preparing_line: string;
+
   // Ritual
   /** "ORIGINAL PARTS REMAINING" */
   ritual_counter_label: string;
@@ -187,6 +191,9 @@ export const EN: Strings = {
   framing_zoom: 'Zoom',
   framing_surface: 'Reposition your photograph. Arrow keys move it, plus and minus zoom.',
   framing_portrait_label: 'Your portrait, framed in a grid',
+
+  // Preparing
+  preparing_line: 'The mirror is listening…',
 
   // Ritual
   ritual_counter_label: 'ORIGINAL PARTS REMAINING',

@@ -39,7 +39,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 
 ## Phase 6 — Ghosts and the portrait renderer
 - [x] 24. `render/effects.ts` v2 formulas + P10, P15. (R5)
-- [ ] 25. `render/precompute.ts`: chunked passes (≤ 100 ms per chunk), glow tile, overlay, PREPARE_ERROR path. (R4.4–5)
+- [x] 25. `render/precompute.ts`: chunked passes (≤ 100 ms per chunk), glow tile, overlay, PREPARE_ERROR path. (R4.4–5)
 - [ ] 26. `render/portrait-view.ts`: tiles with Props, z-sorted drawing, fast path, wobble, flash, grid preview, empty-cell outlines, `tileScreen()`.
 - [ ] 27. `render/fx.ts`: spark/dust/smoke particles (cap 320) + flying tiles with promises.
 

@@ -10,6 +10,7 @@ import { createContext, installErrorHandlers, jump, mountScenes } from './ui/sce
 import { registerLanding } from './ui/screens/landing';
 import { registerOffering, setWebcamHook } from './ui/screens/offering';
 import { registerFraming } from './ui/screens/framing';
+import { registerPreparing } from './ui/screens/preparing';
 import { openWebcamPanel } from './ui/components/webcam-panel';
 import { mountLeave } from './ui/components/leave-button';
 import { installTestHooks } from './ui/test-hooks';
@@ -29,6 +30,7 @@ if (app) {
 registerLanding();
 registerOffering();
 registerFraming();
+registerPreparing(ctx);
 setWebcamHook(openWebcamPanel);
 installErrorHandlers(ctx);
 mountLeave(ctx);

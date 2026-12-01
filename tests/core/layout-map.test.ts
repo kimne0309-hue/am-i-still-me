@@ -6,10 +6,13 @@ import { ALL_STATES } from '../../src/core/state';
 const answers = ['ghost', 'reassembled', 'neither', 'both'] as const;
 
 describe('slotsFor', () => {
-  it('shows no portrait on landing/offering/preparing', () => {
+  it('shows no portrait on landing/offering', () => {
     expect(slotsFor('landing')).toEqual([]);
     expect(slotsFor('offering')).toEqual([]);
-    expect(slotsFor('preparing')).toEqual([]);
+  });
+
+  it('keeps portrait A in its slot while preparing', () => {
+    expect(slotsFor('preparing').map((p) => [p.key, p.slot])).toEqual([['A', 'A']]);
   });
 
   it('shows A and B in separate slots on secondShip', () => {
