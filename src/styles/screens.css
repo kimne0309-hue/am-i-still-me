@@ -235,6 +235,101 @@
   display: none;
 }
 
+/* ── Leave button + confirm dialog (layer --z-leave) ───────────── */
+.leave-btn {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--sp-3));
+  right: calc(env(safe-area-inset-right) + var(--sp-3));
+  z-index: var(--z-leave);
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ash);
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label-sm);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.leave-btn:hover {
+  color: var(--bone);
+  border-color: transparent;
+  box-shadow: none;
+}
+.leave-btn[hidden],
+.leave-overlay[hidden] {
+  display: none;
+}
+
+.leave-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-leave);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top) + var(--sp-3)) calc(env(safe-area-inset-right) + var(--sp-3))
+    calc(env(safe-area-inset-bottom) + var(--sp-3)) calc(env(safe-area-inset-left) + var(--sp-3));
+  background: rgba(7, 7, 11, 0.72);
+}
+.leave-dialog {
+  width: min(100%, 420px);
+  padding: var(--sp-4);
+  border: 1px solid var(--mist-2);
+  border-radius: 18px;
+  background: var(--ink);
+  text-align: center;
+  box-shadow: 0 0 40px var(--ghost-dim);
+}
+.leave-dialog__title {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-display);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-ending-title);
+  color: var(--bone);
+  text-wrap: balance;
+}
+.leave-dialog__body {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--fw-light);
+  font-size: var(--fs-body);
+  color: var(--ash);
+  text-wrap: pretty;
+}
+.leave-dialog__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.leave-dialog__btn {
+  min-height: 48px;
+  min-width: 112px;
+  padding: 0 var(--sp-4);
+  border: 1px solid rgba(232, 228, 218, 0.72);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bone);
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.leave-dialog__btn--primary {
+  background: rgba(232, 228, 218, 0.04);
+}
+
 /* Input lock: nothing in a scene is clickable during a transition */
 body.is-busy [data-scene] {
   pointer-events: none;

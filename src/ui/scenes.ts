@@ -4,6 +4,7 @@
  */
 import { ALL_STATES, initialSession, type AppState, type SessionData } from '../core/state';
 import { getStrings } from '../core/i18n';
+import { mulberry32 } from '../core/rng';
 import { cancelSubtree, wait } from '../motion/animate';
 import { showToast } from '../motion/micro';
 import { layoutFor, observeScenes, setLayoutLocked } from './portraits';
@@ -16,6 +17,12 @@ export interface AppContext {
   session: SessionData;
   /** Seeded RNG for the run. */
   rng: () => number;
+  /** Base seed of the run (`?seed=` when fixed, otherwise generated). */
+  baseSeed: number;
+  /** True when the seed came from `?seed=` (kept across BEGIN AGAIN). */
+  seedFixed: boolean;
+  /** Current source image canvas (held in memory only; set by the fixture under `?test=1`). */
+  source: HTMLCanvasElement | null;
 }
 
 /** Context passed to `depart`, including the destination. */
@@ -82,9 +89,30 @@ function screenFor(name: AppState): Screen {
   return screens.get(name) ?? NOOP_SCREEN;
 }
 
-/** Build a fresh, minimal AppContext. */
-export function createContext(rng: () => number): AppContext {
-  return { state: 'landing', session: initialSession(), rng };
+/**
+ * Build a fresh, minimal AppContext. `fixedSeed` (from `?seed=`) seeds the RNG and is kept;
+ * otherwise a seed is generated from the clock.
+ */
+export function createContext(fixedSeed: number | null = null): AppContext {
+  const baseSeed = fixedSeed ?? ((Date.now() >>> 0) || 1);
+  return {
+    state: 'landing',
+    session: initialSession(),
+    rng: mulberry32(baseSeed),
+    baseSeed,
+    seedFixed: fixedSeed !== null,
+    source: null,
+  };
+}
+
+const sceneListeners = new Set<(scene: AppState) => void>();
+
+/** Subscribe to scene changes (called whenever `show()` switches scenes). Returns an unsubscribe function. */
+export function onSceneChange(cb: (scene: AppState) => void): () => void {
+  sceneListeners.add(cb);
+  return () => {
+    sceneListeners.delete(cb);
+  };
 }
 
 /** The scene that is currently shown. */
@@ -147,6 +175,7 @@ function hideScene(name: AppState): void {
 export function show(name: AppState, opts: { keep?: AppState; keepMs?: number } = {}): void {
   const token = ++showToken;
   current = name;
+  sceneListeners.forEach((cb) => cb(name));
   const dest = sceneEl(name);
   if (dest) {
     dest.hidden = false;
