@@ -13,14 +13,33 @@ import { makeLogPicker } from '../../core/endings';
 import { mulberry32 } from '../../core/rng';
 import { sessionReducer } from '../../core/state';
 import { fillTemplate, isPoeticTurn, remaining, shouldAnnounce } from '../../core/swap-math';
-import { anim, dropIn, enter, fadeIn, popIn, wait } from '../../motion/animate';
+import {
+  anim,
+  dropIn,
+  enter,
+  fadeIn,
+  leave,
+  outDown,
+  popIn,
+  prefersReducedMotion,
+  wait,
+} from '../../motion/animate';
+import { speed } from '../../motion/ticker';
+import {
+  autoStep,
+  COMPLETE_LOCK_MS,
+  idleHintArmed,
+  IDLE_HINT_MS,
+  shouldHandleShortcut,
+} from '../../core/auto-plan';
 import type { PortraitView } from '../../render/portrait-view';
 import { setOdometer } from '../components/odometer';
+import { onLeave } from '../components/leave-button';
 import { swapTile } from '../ritual/swap';
-import { squishy } from '../../motion/micro';
+import { squishy, wiggle } from '../../motion/micro';
 import { getPortraitCanvas, getPortraitElement } from '../portraits';
 import { playCrack } from '../transitions/shatter-in';
-import { getEpoch, go, isBusy, registerScreen, type AppContext } from '../scenes';
+import { getEpoch, getScene, go, isBusy, registerScreen, type AppContext, type DepartContext } from '../scenes';
 import { ensureRun } from './preparing';
 
 /** Crack starts this long after `arrive` begins. */
@@ -91,7 +110,7 @@ export function onReplace(opts: { fast?: boolean } = {}): void {
   const ctx = activeCtx;
   const root = sceneRoot();
   const view = ctx?.viewA;
-  if (!ctx || !root || !view || isBusy()) return;
+  if (!ctx || !root || !view || isBusy() || completing) return;
   const total = ctx.gridSize * ctx.gridSize;
   const done = ctx.session.replacedCount;
   if (done >= total) return;
@@ -123,15 +142,186 @@ export function onReplace(opts: { fast?: boolean } = {}): void {
   }
 
   const canvasW = getPortraitCanvas('A').getBoundingClientRect().width;
-  void swapTile(view, piece, {
+  const swap = swapTile(view, piece, {
     fast: opts.fast === true,
     toFace: 'ghost',
     isCurrent: () => ep === getEpoch() && ctx.viewA === view,
     tileSize: canvasW / view.gridSize / 2,
   });
+  pendingSwaps.add(swap);
+  void swap.finally(() => pendingSwaps.delete(swap));
+
+  vibrate();
+  if (k >= total) {
+    void complete(ep, ctx);
+  } else {
+    resetIdle();
+  }
 }
 
-function makeToggle(cls: string, label: string, checked: boolean): HTMLButtonElement {
+// ---------------------------------------------------------------------------
+// Auto mode, idle hint, haptics, shortcuts, completion (task 30)
+// ---------------------------------------------------------------------------
+
+/** True once the last piece was replaced: input is locked and T4 is on its way. Fires once per run. */
+let completing = false;
+/** Swaps that have not settled yet (the completion waits for them). */
+const pendingSwaps = new Set<Promise<void>>();
+/** Auto mode state. `autoToken` changes on every start/stop so stale loops end silently. */
+let autoOn = false;
+let autoToken = 0;
+let idleTimer: ReturnType<typeof setTimeout> | null = null;
+let globalsInstalled = false;
+
+/** M12: vibrate 8 ms per replacement where supported, never in reduced motion. */
+function vibrate(): void {
+  if (prefersReducedMotion()) return;
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+  try {
+    navigator.vibrate(8);
+  } catch {
+    // Some browsers throw when vibration is blocked; it is only a nicety.
+  }
+}
+
+/**
+ * Speed-aware timer for auto mode and the idle hint. Unlike `wait()` it is NOT capped in
+ * reduced motion: the crescendo is a pacing feature, and a 220 ms cap would turn the first
+ * ~14 steps into a flat 220 ms rush. It still honours `?speed=`.
+ */
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms / speed));
+}
+
+function leaveDialogOpen(): boolean {
+  return document.querySelector('.leave-overlay:not([hidden])') !== null;
+}
+
+function remainingNow(): number {
+  const ctx = activeCtx;
+  if (!ctx) return 0;
+  return ctx.gridSize * ctx.gridSize - ctx.session.replacedCount;
+}
+
+function clearIdle(): void {
+  if (idleTimer !== null) clearTimeout(idleTimer);
+  idleTimer = null;
+}
+
+/** M11: (re)start the 5 s idle timer. The wiggle repeats every 5 s of further idling. */
+function resetIdle(): void {
+  clearIdle();
+  const ctx = activeCtx;
+  if (!ctx || prefersReducedMotion()) return;
+  if (!idleHintArmed({ scene: getScene(), autoOn, remaining: remainingNow(), completing })) return;
+  const ep = getEpoch();
+  idleTimer = setTimeout(() => {
+    idleTimer = null;
+    if (ep !== getEpoch()) return;
+    if (!isBusy() && !leaveDialogOpen() && !document.hidden) {
+      const btn = sceneRoot()?.querySelector<HTMLElement>('.ritual__replace');
+      if (btn) void wiggle(btn);
+    }
+    resetIdle();
+  }, IDLE_HINT_MS / speed);
+}
+
+function autoSwitch(): HTMLButtonElement | null {
+  const root = sceneRoot();
+  return root ? q<HTMLButtonElement>(root, '.ritual__auto') : null;
+}
+
+/** Stop auto mode immediately and make the AUTO switch show off. */
+function stopAuto(): void {
+  autoOn = false;
+  autoToken++;
+  autoSwitch()?.setAttribute('aria-checked', 'false');
+}
+
+/**
+ * Auto loop: first replacement after 0.6 x interval(0), then interval(i). `i` counts auto
+ * replacements only, so a manual REPLACE counts toward the total but does not reset or advance
+ * the crescendo. Pauses (without consuming a step) while the tab is hidden, the Leave dialog is
+ * open or a transition runs.
+ */
+async function runAuto(token: number, ep: number): Promise<void> {
+  const alive = (): boolean => token === autoToken && ep === getEpoch() && !completing;
+  for (let i = 0; ; i++) {
+    const step = autoStep(i);
+    await sleep(step.delayMs);
+    if (!alive()) return;
+    while (document.hidden || leaveDialogOpen() || isBusy()) {
+      await sleep(250);
+      if (!alive()) return;
+    }
+    onReplace({ fast: step.fast });
+    if (remainingNow() <= 0) return;
+  }
+}
+
+/** Turn auto mode on or off. Resets the idle timer either way. */
+function setAuto(on: boolean): void {
+  if (on === autoOn) return;
+  autoToken++;
+  autoOn = on;
+  autoSwitch()?.setAttribute('aria-checked', String(on));
+  if (on) void runAuto(autoToken, getEpoch());
+  resetIdle();
+}
+
+/** Stop everything the ritual runs on timers (auto, idle hint). */
+function stopTimers(): void {
+  stopAuto();
+  clearIdle();
+}
+
+/**
+ * Last piece replaced: stop auto, lock input (body.is-busy plus the `completing` flag, which
+ * every ritual handler checks), let the last swap settle, wait 1.5 s, then go to question1
+ * (FSM ALL_REPLACED). Runs once per run; the epoch is checked after every await.
+ */
+async function complete(ep: number, ctx: AppContext): Promise<void> {
+  if (completing) return;
+  completing = true;
+  stopTimers();
+  document.body.classList.add('is-busy');
+  await Promise.all([...pendingSwaps]);
+  if (ep !== getEpoch()) return;
+  await wait(COMPLETE_LOCK_MS);
+  if (ep !== getEpoch()) return;
+  document.body.classList.remove('is-busy');
+  await go('question1', ctx);
+}
+
+function isTypingTarget(t: EventTarget | null): boolean {
+  if (!(t instanceof HTMLElement)) return false;
+  return t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || t.isContentEditable;
+}
+
+/** Install the R / A shortcuts, the tab-visibility idle pause and the Leave hook once. */
+function installGlobals(): void {
+  if (globalsInstalled) return;
+  globalsInstalled = true;
+  onLeave(stopTimers);
+  document.addEventListener('keydown', (e) => {
+    const action = shouldHandleShortcut(
+      e.key,
+      { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey, repeat: e.repeat },
+      { scene: getScene(), busy: isBusy() || completing, dialogOpen: leaveDialogOpen(), typing: isTypingTarget(e.target) },
+    );
+    if (!action) return;
+    e.preventDefault();
+    if (action === 'replace') onReplace();
+    else setAuto(!autoOn);
+  });
+}
+
+function makeToggle(
+  cls: string,
+  label: string,
+  checked: boolean,
+  onToggle?: (on: boolean) => void,
+): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = `toggle ${cls}`;
@@ -148,8 +338,10 @@ function makeToggle(cls: string, label: string, checked: boolean): HTMLButtonEle
   track.append(knob);
   b.append(text, track);
   b.addEventListener('click', () => {
-    if (isBusy()) return;
-    b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true'));
+    if (isBusy() || completing) return;
+    const next = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', String(next));
+    onToggle?.(next);
   });
   return b;
 }
@@ -202,6 +394,7 @@ function build(root: HTMLElement): void {
   replace.className = 'btn ritual__replace';
   replace.textContent = t.ritual_replace;
   squishy(replace);
+  replace.setAttribute('aria-keyshortcuts', 'R');
   replace.addEventListener('click', () => {
     if (!isBusy()) onReplace();
   });
@@ -210,7 +403,9 @@ function build(root: HTMLElement): void {
   toggles.setAttribute('role', 'group');
   toggles.setAttribute('aria-label', t.ritual_toggles_label);
   // AUTO starts off. SOUND starts on (no persisted mute setting exists yet; the audio task owns it).
-  toggles.append(makeToggle('ritual__auto', t.ritual_auto, false), makeToggle('ritual__sound', t.ritual_sound, true));
+  const autoToggle = makeToggle('ritual__auto', t.ritual_auto, false, setAuto);
+  autoToggle.setAttribute('aria-keyshortcuts', 'A');
+  toggles.append(autoToggle, makeToggle('ritual__sound', t.ritual_sound, true));
   controls.append(replace, toggles);
 
   const log = document.createElement('p');
@@ -251,6 +446,9 @@ const ritual = {
     if (!view) return;
     ctx.gridSize = view.gridSize;
     activeCtx = ctx;
+    stopTimers();
+    completing = false;
+    pendingSwaps.clear();
     syncValues(root, ctx);
     if (ctx.session.replacedCount === 0) {
       const logEl = q(root, '.ritual__log');
@@ -290,17 +488,30 @@ const ritual = {
     );
     await Promise.all(done);
     if (ep !== getEpoch()) return;
+    resetIdle();
   },
 
-  /** The exit (T4 Candle Snuff) is added with the question screen. */
-  depart(): Promise<void> {
-    return Promise.resolve();
+  /**
+   * Stops auto mode and the idle hint. Toward question1 the ritual UI leaves with `outDown`
+   * (stagger 40, 420 ms, T4 ritual side). The rest of T4 belongs to the question screen.
+   */
+  async depart(ep: number, ctx: DepartContext): Promise<void> {
+    stopTimers();
+    if (ctx.to !== 'question1') return;
+    const root = sceneRoot();
+    if (!root) return;
+    const els = Array.from(
+      root.querySelectorAll<HTMLElement>('.ritual__counter, .ritual__progress, .ritual__replace, .ritual__toggles, .ritual__log'),
+    );
+    await Promise.all(els.map((el, i) => leave(el, outDown, { ease: 'out', dur: 420, delay: i * 40 })));
+    if (ep !== getEpoch()) return;
   },
 };
 
 /** Register the ritual screen and build its DOM (so the portrait slot exists when the scene is shown). */
 export function registerRitual(): void {
   registerScreen('ritual', ritual);
+  installGlobals();
   const root = sceneRoot();
   if (root) build(root);
 }

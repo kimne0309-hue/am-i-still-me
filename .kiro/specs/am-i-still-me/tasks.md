@@ -46,7 +46,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 ## Phase 7 — The ritual
 - [x] 28. Ritual screen + T3 Shatter-In (crack flash, velocity kicks by distance, sparks, crack sound).
 - [x] 29. Tile swap M13 (lift → flip → land, fast variant), odometer M9, progress M10, log line, live region. (R6.2, R6.4)
-- [ ] 30. Auto crescendo (R6.3), idle wiggle M11, haptics M12, shortcuts R/A, completion → 1.5 s lock → T4.
+- [x] 30. Auto crescendo (R6.3), idle wiggle M11, haptics M12, shortcuts R/A, completion → 1.5 s lock → T4.
 
 ## Phase 8 — The paradox
 - [ ] 31. Question screen + T4 Candle Snuff (dim, shade, shake, toll, smoke, letters, answers). (R7)
