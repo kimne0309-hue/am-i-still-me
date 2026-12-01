@@ -274,7 +274,9 @@ export async function go(to: AppState, ctx: AppContext): Promise<void> {
     show(to, { keep: from, keepMs: keepFor(from, to) });
     setLayoutLocked(false);
     // T3: the portrait glides (FLIP, gentle) from the preparing slot to the ritual slot.
-    layoutFor(to, from === 'preparing' && to === 'ritual' ? { animate: true, ease: 'gentle' } : {});
+    // T4: the portrait glides from the ritual slot to the question slot.
+    const glide = (from === 'preparing' && to === 'ritual') || (from === 'ritual' && to === 'question1');
+    layoutFor(to, glide ? { animate: true, ease: 'gentle' } : {});
     await screenFor(to).arrive(ep, ctx);
     if (ep === EPOCH) focusHeading(to);
   } catch {

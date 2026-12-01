@@ -49,7 +49,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 - [x] 30. Auto crescendo (R6.3), idle wiggle M11, haptics M12, shortcuts R/A, completion → 1.5 s lock → T4.
 
 ## Phase 8 — The paradox
-- [ ] 31. Question screen + T4 Candle Snuff (dim, shade, shake, toll, smoke, letters, answers). (R7)
+- [x] 31. Question screen + T4 Candle Snuff (dim, shade, shake, toll, smoke, letters, answers). (R7)
 - [ ] 32. Second Ship + T5 The Split + fly-back (motion.md §6) + captions + 2×2 answers + stacked mobile layout. (R8)
 - [ ] 33. Verdict + T6 Fog Swallow + endings (text in DOM **before** layout), bob, wound accent, seed line. (R9, R15.2)
 
