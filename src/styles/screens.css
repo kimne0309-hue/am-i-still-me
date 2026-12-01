@@ -334,3 +334,91 @@
 body.is-busy [data-scene] {
   pointer-events: none;
 }
+
+/* ── Landing (R1) ──────────────────────────────────────────────── */
+.landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.4dvh, 26px);
+  padding: var(--sp-3);
+  text-align: center;
+}
+.landing__eyebrow {
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.landing__hero {
+  font-family: var(--font-display);
+  font-weight: var(--fw-light);
+  font-size: var(--fs-hero);
+  line-height: 1.02;
+  color: var(--bone);
+  text-wrap: balance;
+}
+.landing__hero .wd {
+  display: inline-block;
+  white-space: nowrap;
+}
+.landing__subtitle {
+  max-width: 32ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--fw-light);
+  font-size: var(--fs-body);
+  color: var(--ash);
+  text-wrap: balance;
+}
+.landing__begin {
+  min-height: 48px;
+  padding: 0 var(--sp-5);
+  border: 1px solid rgba(232, 228, 218, 0.72);
+  border-radius: 999px;
+  background: rgba(232, 228, 218, 0.04);
+  color: var(--bone);
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.landing__privacy {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label-sm);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.landing__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ghost);
+  box-shadow: 0 0 8px var(--ghost);
+}
+
+/* ── T1 Ink Drop ring (layer --z-ring) ─────────────────────────── */
+.ink-ring {
+  position: fixed;
+  z-index: var(--z-ring);
+  width: 0;
+  height: 0;
+  border: 2px solid var(--ghost);
+  border-radius: 50%;
+  box-shadow:
+    0 0 34px var(--ghost-dim),
+    inset 0 0 34px var(--ghost-dim);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+}

@@ -6,7 +6,8 @@ import './styles/screens.css';
 import { mountAtmosphere } from './render/atmosphere';
 import { parseQuery } from './core/leave';
 import { initPortraits, observeScenes } from './ui/portraits';
-import { createContext, installErrorHandlers, mountScenes } from './ui/scenes';
+import { createContext, installErrorHandlers, jump, mountScenes } from './ui/scenes';
+import { registerLanding } from './ui/screens/landing';
 import { mountLeave } from './ui/components/leave-button';
 import { installTestHooks } from './ui/test-hooks';
 
@@ -22,6 +23,9 @@ if (app) {
   mountScenes(app);
   observeScenes();
 }
+registerLanding();
 installErrorHandlers(ctx);
 mountLeave(ctx);
 if (query.test) installTestHooks(ctx);
+// Play the landing entrance on first load (the scene manager unlocks input when it resolves).
+void jump('landing', ctx);

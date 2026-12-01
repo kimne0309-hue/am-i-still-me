@@ -123,10 +123,7 @@ export async function dropLetters(
 
   if (rm) {
     // Reduced motion: fade the whole element
-    el.style.opacity = '0';
-    el.style.willChange = 'opacity';
     await enter(el, [{ opacity: 0 }, { opacity: 1 }], { ease: 'gentle', dur: 200 });
-    el.style.willChange = '';
     return;
   }
 
@@ -218,10 +215,8 @@ export async function floatWords(
   const rm = prefersReducedMotion();
 
   if (rm) {
-    el.style.opacity = '0';
-    el.style.willChange = 'opacity';
+    el.textContent = text;
     await enter(el, [{ opacity: 0 }, { opacity: 1 }], { ease: 'gentle', dur: 200 });
-    el.style.willChange = '';
     return;
   }
 

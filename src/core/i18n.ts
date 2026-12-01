@@ -11,7 +11,7 @@ export interface Strings {
   landing_subtitle: string;
   /** "Begin the ritual" */
   landing_begin: string;
-  /** "Your image never leaves this device." */
+  /** "Your face never leaves this device." */
   landing_privacy: string;
 
   // Offering
@@ -137,7 +137,7 @@ export const EN: Strings = {
   landing_subtitle:
     'If every part of you were replaced, would you still be you?',
   landing_begin: 'Begin the ritual',
-  landing_privacy: 'Your image never leaves this device.',
+  landing_privacy: 'Your face never leaves this device.',
 
   // Offering
   offering_title: 'Make an offering',

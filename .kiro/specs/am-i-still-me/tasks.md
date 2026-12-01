@@ -29,7 +29,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 - [x] 18. Leave button + confirm dialog + Escape key (R17.3). `?test=1` hooks + fixture portrait (R18.2).
 
 ## Phase 4 — Landing and offering
-- [ ] 19. Landing screen + entrance (R1) + T1 Ink Drop (ring, clip-path reveal, overlap).
+- [x] 19. Landing screen + entrance (R1) + T1 Ink Drop (ring, clip-path reveal, overlap).
 - [ ] 20. `render/image.ts` + upload card + drag-and-drop + validation toasts (R2) + E3 fixtures.
 - [ ] 21. Webcam panel (R3): mirrored preview, 3-2-1 pop countdown, capture, track cleanup, denial message.
 
