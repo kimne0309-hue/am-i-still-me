@@ -246,6 +246,16 @@
         "executionId": "73714b5f-ff97-45a6-b9b1-bae10cc0a905",
         "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
         "timestamp": 1795453596453
+      },
+      {
+        "executionId": "f6071640-3da9-4e43-88b7-eeb72812e9b5",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1795540611234
+      },
+      {
+        "executionId": "f6071640-3da9-4e43-88b7-eeb72812e9b5",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1795540826432
       }
     ],
     "12. `motion/animate.ts`: `anim/enter/leave` with the reduced-motion mapping, `playbackRate = speed`, cancellation-safe promises. Keyframe library (fadeUp, popIn, dropIn, cardIn, outDown, outShrink…).": [
@@ -258,6 +268,16 @@
         "executionId": "73714b5f-ff97-45a6-b9b1-bae10cc0a905",
         "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
         "timestamp": 1795453596899
+      },
+      {
+        "executionId": "f6071640-3da9-4e43-88b7-eeb72812e9b5",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1795540830722
+      },
+      {
+        "executionId": "f6071640-3da9-4e43-88b7-eeb72812e9b5",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1795540996816
       }
     ],
     "13. `motion/text.ts`: dropLetters (M4, incl. the \"?\" wobble helper), floatWords (M5), lettersOut. Accessible labels.": [
@@ -270,6 +290,16 @@
         "executionId": "73714b5f-ff97-45a6-b9b1-bae10cc0a905",
         "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
         "timestamp": 1795453597232
+      },
+      {
+        "executionId": "f6071640-3da9-4e43-88b7-eeb72812e9b5",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1795541000654
+      },
+      {
+        "executionId": "f6071640-3da9-4e43-88b7-eeb72812e9b5",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1795541167594
       }
     ],
     "14. `motion/micro.ts`: squishy (M2), tilt (M6), wiggle (M11), shake, toast (M15). CSS for the BEGIN pulse ring (M3), button hover (M1) and toggle knob (M8).": [
@@ -282,6 +312,16 @@
         "executionId": "73714b5f-ff97-45a6-b9b1-bae10cc0a905",
         "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
         "timestamp": 1795453597765
+      },
+      {
+        "executionId": "f6071640-3da9-4e43-88b7-eeb72812e9b5",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1795541171444
+      },
+      {
+        "executionId": "f6071640-3da9-4e43-88b7-eeb72812e9b5",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1795541324365
       }
     ],
     "15. `render/atmosphere.ts`: fog, grain, candle (M14) + vignette. Pause when hidden. Static in reduced motion.": [

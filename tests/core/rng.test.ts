@@ -30,8 +30,11 @@ describe('mulberry32', () => {
           const rng = mulberry32(seed);
           for (let i = 0; i < n; i++) {
             const v = rng();
-            expect(v).toBeGreaterThanOrEqual(0);
-            expect(v).toBeLessThan(1);
+            // Plain check first; call expect only on a violation (keeps P2b fast).
+            if (v < 0 || v >= 1) {
+              expect(v).toBeGreaterThanOrEqual(0);
+              expect(v).toBeLessThan(1);
+            }
           }
         },
       ),

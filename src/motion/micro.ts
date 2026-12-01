@@ -49,26 +49,25 @@ export function squishy(btn: HTMLElement): () => void {
     );
   };
 
-  const onKey = async (e: KeyboardEvent): Promise<void> => {
+  const onKey = (e: KeyboardEvent): void => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (e.repeat) return;
     onDown();
-    await wait(90);
-    onUp();
+    void wait(90).then(onUp);
   };
 
   btn.addEventListener('pointerdown', onDown);
   btn.addEventListener('pointerup', onUp);
   btn.addEventListener('pointercancel', onUp);
   btn.addEventListener('pointerleave', onUp);
-  btn.addEventListener('keydown', onKey as EventListener);
+  btn.addEventListener('keydown', onKey);
 
   return () => {
     btn.removeEventListener('pointerdown', onDown);
     btn.removeEventListener('pointerup', onUp);
     btn.removeEventListener('pointercancel', onUp);
     btn.removeEventListener('pointerleave', onUp);
-    btn.removeEventListener('keydown', onKey as EventListener);
+    btn.removeEventListener('keydown', onKey);
   };
 }
 

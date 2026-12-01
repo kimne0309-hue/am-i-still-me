@@ -17,10 +17,10 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 - [x] 10. `motion/spring.ts` (Spring, Prop with tween) + P11, P12. `core/director-model.ts` + P13.
 
 ## Phase 2 — Motion engine
-- [ ] 11. `motion/ticker.ts` (single rAF, dt clamp 0.1 s, speed, auto-stop) and `motion/easings.ts` (PRESETS, CSS strings, fallbacks, `linear()` support detection).
-- [ ] 12. `motion/animate.ts`: `anim/enter/leave` with the reduced-motion mapping, `playbackRate = speed`, cancellation-safe promises. Keyframe library (fadeUp, popIn, dropIn, cardIn, outDown, outShrink…).
-- [ ] 13. `motion/text.ts`: dropLetters (M4, incl. the "?" wobble helper), floatWords (M5), lettersOut. Accessible labels.
-- [ ] 14. `motion/micro.ts`: squishy (M2), tilt (M6), wiggle (M11), shake, toast (M15). CSS for the BEGIN pulse ring (M3), button hover (M1) and toggle knob (M8).
+- [x] 11. `motion/ticker.ts` (single rAF, dt clamp 0.1 s, speed, auto-stop) and `motion/easings.ts` (PRESETS, CSS strings, fallbacks, `linear()` support detection).
+- [x] 12. `motion/animate.ts`: `anim/enter/leave` with the reduced-motion mapping, `playbackRate = speed`, cancellation-safe promises. Keyframe library (fadeUp, popIn, dropIn, cardIn, outDown, outShrink…).
+- [x] 13. `motion/text.ts`: dropLetters (M4, incl. the "?" wobble helper), floatWords (M5), lettersOut. Accessible labels.
+- [x] 14. `motion/micro.ts`: squishy (M2), tilt (M6), wiggle (M11), shake, toast (M15). CSS for the BEGIN pulse ring (M3), button hover (M1) and toggle knob (M8).
 
 ## Phase 3 — Atmosphere and shell
 - [ ] 15. `render/atmosphere.ts`: fog, grain, candle (M14) + vignette. Pause when hidden. Static in reduced motion.
