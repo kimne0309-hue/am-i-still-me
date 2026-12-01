@@ -1,2 +1,263 @@
-/** go(), jump(), show(), input lock, epoch. */
-export {};
+/**
+ * Scene manager: go(), jump(), show(), input lock, epoch tokens, focus management,
+ * global error handler (design.md §10, §11, §13; motion.md §3).
+ */
+import { ALL_STATES, initialSession, type AppState, type SessionData } from '../core/state';
+import { getStrings } from '../core/i18n';
+import { cancelSubtree, wait } from '../motion/animate';
+import { showToast } from '../motion/micro';
+import { layoutFor, observeScenes, setLayoutLocked } from './portraits';
+
+/** Minimal, extendable application context handed to every screen. */
+export interface AppContext {
+  /** Current FSM state (the scene that is shown). */
+  state: AppState;
+  /** Session data (replaced immutably by the reducer). */
+  session: SessionData;
+  /** Seeded RNG for the run. */
+  rng: () => number;
+}
+
+/** Context passed to `depart`, including the destination. */
+export type DepartContext = AppContext & { to: AppState };
+
+/** One screen = one module exporting arrive/depart. */
+export interface Screen {
+  arrive(ep: number, ctx: AppContext): Promise<void>;
+  depart(ep: number, ctx: DepartContext): Promise<void>;
+}
+
+/** Milliseconds the origin scene stays visible after the destination is shown. */
+export const KEEP: Readonly<Record<AppState, number>> = {
+  landing: 800,
+  offering: 0,
+  framing: 0,
+  preparing: 0,
+  ritual: 0,
+  question1: 0,
+  secondShip: 0,
+  verdict: 0,
+  restoring: 0,
+  restored: 0,
+};
+
+const SCENE_LABELS: Readonly<Record<AppState, string>> = {
+  landing: 'Am I Still Me?',
+  offering: 'Make an offering',
+  framing: 'Frame your reflection',
+  preparing: 'The mirror is preparing',
+  ritual: 'The ritual',
+  question1: 'The first question',
+  secondShip: 'The second ship',
+  verdict: 'The verdict',
+  restoring: 'Restoring',
+  restored: 'Restored',
+};
+
+const NOOP_SCREEN: Screen = {
+  arrive: () => Promise.resolve(),
+  depart: () => Promise.resolve(),
+};
+
+const screens = new Map<AppState, Screen>();
+let prepareHook: ((to: AppState, ctx: AppContext) => void | Promise<void>) | null = null;
+
+let EPOCH = 0;
+let busy = false;
+let current: AppState = 'landing';
+let showToken = 0;
+let errorsInstalled = false;
+
+/** Register the screen module for a scene (later tasks plug in here). */
+export function registerScreen(name: AppState, screen: Screen): void {
+  screens.set(name, screen);
+}
+
+/** Register a hook run between depart and show (e.g. build the run for the ritual). */
+export function setPrepareHook(hook: ((to: AppState, ctx: AppContext) => void | Promise<void>) | null): void {
+  prepareHook = hook;
+}
+
+function screenFor(name: AppState): Screen {
+  return screens.get(name) ?? NOOP_SCREEN;
+}
+
+/** Build a fresh, minimal AppContext. */
+export function createContext(rng: () => number): AppContext {
+  return { state: 'landing', session: initialSession(), rng };
+}
+
+/** The scene that is currently shown. */
+export function getScene(): AppState {
+  return current;
+}
+
+/** True while a transition is running (input locked). */
+export function isBusy(): boolean {
+  return busy;
+}
+
+/** The current epoch token. Async sequences compare against it after every await. */
+export function getEpoch(): number {
+  return EPOCH;
+}
+
+function lock(on: boolean): void {
+  busy = on;
+  document.body.classList.toggle('is-busy', on);
+}
+
+function sceneEl(name: AppState): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-scene="${name}"]`);
+}
+
+/**
+ * Create a hidden scene root (with a focusable sr-only heading) for every FSM state.
+ * Landing is visible. Idempotent. Also registers the scenes with the relayout observer.
+ */
+export function mountScenes(parent: HTMLElement): void {
+  for (const name of ALL_STATES) {
+    if (sceneEl(name)) continue;
+    const root = document.createElement('section');
+    root.className = `scene scene--${name}`;
+    root.dataset.scene = name;
+    root.hidden = name !== current;
+    const h = document.createElement('h1');
+    h.className = 'sr-only scene__heading';
+    h.tabIndex = -1;
+    h.textContent = SCENE_LABELS[name];
+    root.append(h);
+    parent.append(root);
+  }
+  observeScenes();
+}
+
+function hideScene(name: AppState): void {
+  const el = sceneEl(name);
+  if (!el) return;
+  cancelSubtree(el);
+  el.hidden = true;
+  el.inert = false;
+}
+
+/**
+ * Show `name` and hide every other scene. The kept origin stays visible (but inert)
+ * for `keepMs`, then is hidden. Every hidden scene has its script animations cancelled.
+ */
+export function show(name: AppState, opts: { keep?: AppState; keepMs?: number } = {}): void {
+  const token = ++showToken;
+  current = name;
+  const dest = sceneEl(name);
+  if (dest) {
+    dest.hidden = false;
+    dest.inert = false;
+  }
+  const keep = opts.keep;
+  const keepMs = opts.keepMs ?? 0;
+  for (const other of ALL_STATES) {
+    if (other === name) continue;
+    if (other === keep && keepMs > 0) {
+      const el = sceneEl(other);
+      if (el) el.inert = true;
+      void wait(keepMs).then(() => {
+        if (token === showToken) hideScene(other);
+      });
+    } else {
+      hideScene(other);
+    }
+  }
+}
+
+function focusHeading(name: AppState): void {
+  sceneEl(name)?.querySelector<HTMLElement>('.scene__heading')?.focus({ preventScroll: true });
+}
+
+function cancelScriptAnimations(): void {
+  for (const a of document.getAnimations()) {
+    if (a instanceof CSSAnimation || a instanceof CSSTransition) continue;
+    a.cancel();
+  }
+}
+
+/**
+ * Report an error to the user (toast) and take the RESTART path. Never logs image data.
+ */
+export function reportError(ctx: AppContext): void {
+  showToast(getStrings().error_ritual);
+  if (current !== 'landing') void restart(ctx);
+  else {
+    EPOCH++;
+    lock(false);
+    setLayoutLocked(false);
+  }
+}
+
+/**
+ * Go to scene `to`: depart → prepare → show → arrive → focus heading.
+ * Ignored while busy or when already there. Stops silently when the epoch changes.
+ */
+export async function go(to: AppState, ctx: AppContext): Promise<void> {
+  if (busy || to === current) return;
+  const ep = EPOCH;
+  const from = current;
+  lock(true);
+  setLayoutLocked(true);
+  try {
+    await screenFor(from).depart(ep, { ...ctx, to });
+    if (ep !== EPOCH) return;
+    if (prepareHook) await prepareHook(to, ctx);
+    if (ep !== EPOCH) return;
+    ctx.state = to;
+    show(to, { keep: from, keepMs: KEEP[from] });
+    setLayoutLocked(false);
+    layoutFor(to);
+    await screenFor(to).arrive(ep, ctx);
+    if (ep === EPOCH) focusHeading(to);
+  } catch {
+    if (ep === EPOCH) reportError(ctx);
+  } finally {
+    if (ep === EPOCH) lock(false);
+  }
+}
+
+/**
+ * RESTART path: invalidate every running sequence, cancel script animations and go to landing.
+ * Used by the error handler, Leave / Escape and BEGIN AGAIN.
+ */
+export async function restart(ctx: AppContext): Promise<void> {
+  EPOCH++;
+  cancelScriptAnimations();
+  lock(false);
+  setLayoutLocked(false);
+  await go('landing', ctx);
+}
+
+/**
+ * Test/dev only: jump straight to a scene. Invalidates running sequences,
+ * cancels script animations (CSS ambient loops stay), shows the scene and arrives.
+ */
+export async function jump(name: AppState, ctx: AppContext): Promise<void> {
+  const ep = ++EPOCH;
+  cancelScriptAnimations();
+  lock(true);
+  setLayoutLocked(false);
+  ctx.state = name;
+  show(name);
+  layoutFor(name);
+  try {
+    await screenFor(name).arrive(ep, ctx);
+    if (ep === EPOCH) focusHeading(name);
+  } catch {
+    if (ep === EPOCH) reportError(ctx);
+  } finally {
+    if (ep === EPOCH) lock(false);
+  }
+}
+
+/** Install the global error handlers (toast + RESTART). Idempotent. */
+export function installErrorHandlers(ctx: AppContext): void {
+  if (errorsInstalled) return;
+  errorsInstalled = true;
+  window.addEventListener('error', () => reportError(ctx));
+  window.addEventListener('unhandledrejection', () => reportError(ctx));
+}

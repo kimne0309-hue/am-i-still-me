@@ -216,3 +216,26 @@
     opacity: 0.5;
   }
 }
+
+/* ── Scene roots (scene manager) ───────────────────────────────── */
+[data-scene] {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scene);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.4dvh, 26px);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+[data-scene][hidden] {
+  display: none;
+}
+
+/* Input lock: nothing in a scene is clickable during a transition */
+body.is-busy [data-scene] {
+  pointer-events: none;
+}
