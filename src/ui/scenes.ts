@@ -12,6 +12,7 @@ import type { PreparedRun } from '../render/precompute';
 import type { PortraitView } from '../render/portrait-view';
 import { clear as clearFx } from '../render/fx';
 import { T2_KEEP_MS } from '../core/offering-lands';
+import { B_POP_DELAY_MS } from '../core/split';
 import { layoutFor, observeScenes, setLayoutLocked } from './portraits';
 
 /** Minimal, extendable application context handed to every screen. */
@@ -36,6 +37,8 @@ export interface AppContext {
   prepared: PreparedRun | null;
   /** Tile renderer of portrait A for the current run, or null before preparation / after release. */
   viewA: PortraitView | null;
+  /** Tile renderer of portrait B (the reassembled one), or null before the second ship / after release. */
+  viewB: PortraitView | null;
 }
 
 /** Context passed to `depart`, including the destination. */
@@ -126,6 +129,7 @@ export function createContext(fixedSeed: number | null = null): AppContext {
     crop: null,
     prepared: null,
     viewA: null,
+    viewB: null,
   };
 }
 
@@ -276,7 +280,12 @@ export async function go(to: AppState, ctx: AppContext): Promise<void> {
     // T3: the portrait glides (FLIP, gentle) from the preparing slot to the ritual slot.
     // T4: the portrait glides from the ritual slot to the question slot.
     const glide = (from === 'preparing' && to === 'ritual') || (from === 'ritual' && to === 'question1');
-    layoutFor(to, glide ? { animate: true, ease: 'gentle' } : {});
+    if (from === 'question1' && to === 'secondShip') {
+      // T5: A glides to its slot, B pops in after 380 ms.
+      layoutFor(to, { animate: true, ease: 'gentle', delays: { B: B_POP_DELAY_MS } });
+    } else {
+      layoutFor(to, glide ? { animate: true, ease: 'gentle' } : {});
+    }
     await screenFor(to).arrive(ep, ctx);
     if (ep === EPOCH) focusHeading(to);
   } catch {

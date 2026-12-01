@@ -87,7 +87,7 @@ export interface Strings {
   question1_no: string;
 
   // Second Ship
-  /** "Every original piece remains." */
+  /** "But the mirror kept every piece it took." */
   ship_intro: string;
   /** "THE GHOST" */
   ship_ghost_label: string;
@@ -220,7 +220,7 @@ export const EN: Strings = {
   question1_no: 'No',
 
   // Second Ship
-  ship_intro: 'Every original piece remains.',
+  ship_intro: 'But the mirror kept every piece it took.',
   ship_ghost_label: 'THE GHOST',
   ship_reassembled_label: 'THE REASSEMBLED',
   ship_question: 'Which one is you?',

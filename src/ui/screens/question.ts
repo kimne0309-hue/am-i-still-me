@@ -24,7 +24,17 @@ import { DUR } from '../../motion/easings';
 import { shake, squishy } from '../../motion/micro';
 import { burst } from '../../render/fx';
 import { getPortraitCanvas } from '../portraits';
-import { getEpoch, getScene, go, isBusy, onSceneChange, registerScreen, type AppContext } from '../scenes';
+import {
+  getEpoch,
+  getScene,
+  go,
+  isBusy,
+  onSceneChange,
+  registerScreen,
+  type AppContext,
+  type DepartContext,
+} from '../scenes';
+import { questionOut, undimCanvas } from '../transitions/split';
 import { hideShade, centerShade, isShadeShown, showShade } from '../transitions/shade';
 import { sound } from '../transitions/hooks';
 import { ensureRun } from './preparing';
@@ -131,7 +141,7 @@ function build(root: HTMLElement): void {
 }
 
 /** After `jump('question1')`: make sure the portrait is the fully replaced, deterministic one. */
-function ensureFullyGhosted(ctx: AppContext): void {
+export function ensureFullyGhosted(ctx: AppContext): void {
   const view = ctx.viewA;
   if (!view) return;
   const total = view.gridSize * view.gridSize;
@@ -222,9 +232,19 @@ const question = {
     await Promise.all(done);
   },
 
-  /** T5 (task 32) takes over the leaving choreography; nothing to do here yet. */
-  depart(): Promise<void> {
-    return Promise.resolve();
+  /**
+   * T5 (question side): letters fly up, answers shrink out, the shade expands away and the dim of
+   * canvas A is undone (both run on while the Second Ship arrives). Other exits need nothing.
+   */
+  async depart(ep: number, ctx: DepartContext): Promise<void> {
+    if (ctx.to !== 'secondShip' || ep !== getEpoch()) return;
+    const root = sceneRoot();
+    if (!root) return;
+    void hideShade(true);
+    void undimCanvas();
+    const text = root.querySelector<HTMLElement>('.question__text');
+    const buttons = Array.from(root.querySelectorAll<HTMLElement>('.question__answer'));
+    if (text) await questionOut(text, buttons);
   },
 };
 

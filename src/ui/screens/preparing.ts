@@ -42,6 +42,10 @@ function build(root: HTMLElement): HTMLElement {
 
 /** Free the context's prepared run, if any. */
 function releaseRun(ctx: AppContext): void {
+  if (ctx.viewB) {
+    ctx.viewB.destroy();
+    ctx.viewB = null;
+  }
   if (ctx.viewA) {
     ctx.viewA.destroy();
     ctx.viewA = null;

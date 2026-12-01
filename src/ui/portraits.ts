@@ -45,6 +45,8 @@ export interface LayoutOptions {
   ease?: EaseName;
   /** Delay in ms before animations start. */
   delay?: number;
+  /** Per-portrait delay in ms; overrides `delay` for that portrait. */
+  delays?: Partial<Record<PortraitKey, number>>;
   /** Answer 2, used by the verdict scene. Remembered for later relayouts. */
   answer2?: LayoutAnswer2;
 }
@@ -266,7 +268,7 @@ export function layoutFor(scene: AppState, opts: LayoutOptions = {}): void {
     const placeOpts: PlaceOptions = {
       animate: opts.animate ?? false,
       ease: opts.ease ?? 'gentle',
-      delay: opts.delay ?? 0,
+      delay: opts.delays?.[key] ?? opts.delay ?? 0,
     };
     if (!p) {
       place(key, null, placeOpts);

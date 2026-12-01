@@ -1002,6 +1002,123 @@ body.is-busy [data-scene] {
   opacity: 0;
 }
 
+/* ── Second Ship (R8, T5): two portraits, captions, the question, a 2×2 answer grid ───── */
+.ship {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2dvh, 22px);
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 var(--sp-3);
+  text-align: center;
+}
+.ship__intro {
+  margin: 0;
+  max-width: 32ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--fw-light);
+  font-size: var(--fs-body);
+  line-height: 1.25;
+  color: var(--ash);
+  text-wrap: balance;
+}
+.ship__portraits {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--sp-5);
+}
+.ship__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+}
+/* Invisible placeholders for portraits A and B. */
+.ship__slot {
+  flex: none;
+  width: var(--slot-ship);
+  height: var(--slot-ship);
+}
+.ship__caption {
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label-sm);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.ship__question {
+  margin: 0;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-weight: var(--fw-light);
+  font-size: var(--fs-question);
+  line-height: 1.05;
+  color: var(--bone);
+  text-wrap: balance;
+}
+.ship__question .wd {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ship__answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2) var(--sp-3);
+  width: min(100%, 520px);
+}
+.ship__answer {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 var(--sp-2);
+  border: 1px solid rgba(232, 228, 218, 0.72);
+  border-radius: 999px;
+  background: rgba(232, 228, 218, 0.04);
+  color: var(--bone);
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* NEITHER is the only answer that may turn wound-red. */
+.ship__answer--neither:hover {
+  border-color: var(--wound-lit);
+  color: var(--wound-lit);
+  box-shadow: 0 0 26px rgba(194, 74, 90, 0.28);
+}
+@media (max-width: 720px) {
+  .ship__portraits {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+}
+@media (max-width: 420px) {
+  .ship__answer {
+    letter-spacing: 0.12em;
+  }
+}
+@media (max-height: 700px) {
+  .ship {
+    gap: 6px;
+  }
+  .ship__answers {
+    gap: var(--sp-2);
+  }
+  .ship__answer {
+    min-height: 44px;
+  }
+}
+
 /* Snuff shade (T4): a 260vmax radial darkness centered on the question portrait. */
 .shade {
   position: fixed;
