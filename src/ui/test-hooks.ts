@@ -25,6 +25,45 @@ export interface AppTestHooks {
   restart(): Promise<void>;
   /** The built-in fixture portrait (1024², painted once, kept in memory only). */
   fixture(): HTMLCanvasElement;
+  /** Canvases that currently hold memory (qa E8). */
+  liveCanvases(): LiveCanvasReport;
+}
+
+/** One canvas that holds pixels. */
+export interface LiveCanvasInfo {
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Result of `window.__app.liveCanvases()`. */
+export interface LiveCanvasReport {
+  /** `<canvas>` elements in the document with a size > 0×0. */
+  readonly dom: LiveCanvasInfo[];
+  /** Offscreen per-run canvases (prepared run, decoded source) with a size > 0×0. */
+  readonly tracked: LiveCanvasInfo[];
+  /** Total pixel area of the tracked per-run canvases (0 when a run has been released). */
+  readonly perRunArea: number;
+}
+
+function info(name: string, c: HTMLCanvasElement): LiveCanvasInfo {
+  return { name, width: c.width, height: c.height };
+}
+
+/** Collect the live canvases: DOM canvases plus the offscreen per-run ones held by the context. */
+function liveCanvases(ctx: AppContext, fixture: HTMLCanvasElement): LiveCanvasReport {
+  const dom = Array.from(document.querySelectorAll('canvas'))
+    .map((c) => info(c.className || 'canvas', c))
+    .filter((c) => c.width > 0 && c.height > 0);
+  const tracked: LiveCanvasInfo[] = [];
+  const run = ctx.prepared;
+  if (run) {
+    tracked.push(info('run.original', run.original), info('run.glow', run.glowTile));
+    run.effects.forEach((c, i) => tracked.push(info(`run.effect${i}`, c)));
+  }
+  if (ctx.source && ctx.source !== fixture) tracked.push(info('source', ctx.source));
+  const live = tracked.filter((c) => c.width > 0 && c.height > 0);
+  return { dom, tracked: live, perRunArea: live.reduce((s, c) => s + c.width * c.height, 0) };
 }
 
 declare global {
@@ -52,6 +91,7 @@ export function installTestHooks(ctx: AppContext): void {
     go: (name) => go(name, ctx),
     restart: () => restart(ctx),
     fixture: () => fixture,
+    liveCanvases: () => liveCanvases(ctx, fixture),
   };
   window.__app = hooks;
 }

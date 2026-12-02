@@ -153,6 +153,23 @@ export function isLayoutLocked(): boolean {
   return layoutLocked;
 }
 
+/**
+ * Blank the pixels of the A and B canvases and drop per-run decoration (verdict bob, wobble scale,
+ * dim). The canvases keep their size: they are long-lived shared elements.
+ */
+export function clearPortraits(): void {
+  if (!wrappers) return;
+  for (const key of PORTRAIT_KEYS) {
+    const w = wrappers[key];
+    w.el.classList.remove('portrait--bob', 'portrait--paused');
+    w.el.style.removeProperty('scale');
+    if (w.canvas) {
+      w.canvas.style.removeProperty('opacity');
+      w.canvas.getContext('2d')?.clearRect(0, 0, w.canvas.width, w.canvas.height);
+    }
+  }
+}
+
 function cancelOwnAnimations(el: HTMLElement): void {
   el.getAnimations().forEach((a) => a.cancel());
 }

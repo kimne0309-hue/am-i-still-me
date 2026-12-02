@@ -2,7 +2,14 @@
  * Scene manager: go(), jump(), show(), input lock, epoch tokens, focus management,
  * global error handler (design.md §10, §11, §13; motion.md §3).
  */
-import { ALL_STATES, initialSession, type AppState, type SessionData } from '../core/state';
+import {
+  ALL_STATES,
+  initialSession,
+  transition,
+  type AppEvent,
+  type AppState,
+  type SessionData,
+} from '../core/state';
 import { getStrings } from '../core/i18n';
 import { mulberry32 } from '../core/rng';
 import type { SourceSquare } from '../core/crop';
@@ -41,8 +48,11 @@ export interface AppContext {
   viewB: PortraitView | null;
 }
 
-/** Context passed to `depart`, including the destination. */
-export type DepartContext = AppContext & { to: AppState };
+/**
+ * Context passed to `depart`, including the destination. `instant` is true on the RESTART path
+ * (Leave, error), where no exit choreography such as T7 Rewind may play.
+ */
+export type DepartContext = AppContext & { to: AppState; instant?: boolean };
 
 /** One screen = one module exporting arrive/depart. */
 export interface Screen {
@@ -112,6 +122,26 @@ let errorsInstalled = false;
 /** Register the screen module for a scene (later tasks plug in here). */
 export function registerScreen(name: AppState, screen: Screen): void {
   screens.set(name, screen);
+}
+
+let resetHook: ((ctx: AppContext) => void) | null = null;
+
+/** Register the hook that releases every per-run resource (canvases, views, seed) when a new run begins. */
+export function setResetHook(hook: ((ctx: AppContext) => void) | null): void {
+  resetHook = hook;
+}
+
+/**
+ * Advance the FSM to the next state of `event` WITHOUT swapping scene DOM. Used for `restoring` →
+ * `restored`, which share one scene layout. Keeps `getScene()` truthful. Returns the new state.
+ */
+export function advanceInPlace(event: AppEvent, ctx: AppContext): AppState {
+  const next = transition(current, event);
+  if (next === current) return current;
+  current = next;
+  ctx.state = next;
+  sceneListeners.forEach((cb) => cb(next));
+  return next;
 }
 
 /** Register a hook run between depart and show (e.g. build the run for the ritual). */
@@ -273,15 +303,30 @@ export function reportError(ctx: AppContext): void {
  * Go to scene `to`: depart → prepare → show → arrive → focus heading.
  * Ignored while busy or when already there. Stops silently when the epoch changes.
  */
-export async function go(to: AppState, ctx: AppContext): Promise<void> {
+export function go(to: AppState, ctx: AppContext): Promise<void> {
+  return runGo(to, ctx, false);
+}
+
+/**
+ * Shared implementation of {@link go}. Going to landing is the "new run" boundary: after the
+ * origin's exit choreography (T7 Rewind) the epoch is bumped, script animations are cancelled and
+ * every per-run resource is released. `instant` skips exit choreographies (RESTART path).
+ */
+async function runGo(to: AppState, ctx: AppContext, instant: boolean): Promise<void> {
   if (busy || to === current) return;
-  const ep = EPOCH;
+  let ep = EPOCH;
   const from = current;
   lock(true);
   setLayoutLocked(true);
   try {
-    await screenFor(from).depart(ep, { ...ctx, to });
+    await screenFor(from).depart(ep, { ...ctx, to, instant });
     if (ep !== EPOCH) return;
+    if (to === 'landing' && !instant) {
+      EPOCH++;
+      ep = EPOCH;
+      cancelScriptAnimations();
+      resetHook?.(ctx);
+    }
     if (prepareHook) await prepareHook(to, ctx);
     if (ep !== EPOCH) return;
     ctx.state = to;
@@ -291,7 +336,11 @@ export async function go(to: AppState, ctx: AppContext): Promise<void> {
     screenFor(to).prepareContent?.(ctx);
     // T3: the portrait glides (FLIP, gentle) from the preparing slot to the ritual slot.
     // T4: the portrait glides from the ritual slot to the question slot.
-    const glide = (from === 'preparing' && to === 'ritual') || (from === 'ritual' && to === 'question1');
+    // T8: the portrait glides from the verdict slot to the restore slot.
+    const glide =
+      (from === 'preparing' && to === 'ritual') ||
+      (from === 'ritual' && to === 'question1') ||
+      (from === 'verdict' && to === 'restoring');
     if (from === 'question1' && to === 'secondShip') {
       // T5: A glides to its slot, B pops in after 380 ms.
       layoutFor(to, { animate: true, ease: 'gentle', delays: { B: B_POP_DELAY_MS } });
@@ -316,7 +365,8 @@ export async function restart(ctx: AppContext): Promise<void> {
   cancelScriptAnimations();
   lock(false);
   setLayoutLocked(false);
-  await go('landing', ctx);
+  resetHook?.(ctx);
+  await runGo('landing', ctx, true);
 }
 
 /**
@@ -330,7 +380,9 @@ export async function jump(name: AppState, ctx: AppContext): Promise<void> {
   setLayoutLocked(false);
   ctx.state = name;
   previous = null;
-  show(name);
+  // `restored` shares the `restoring` layout and DOM.
+  show(name === 'restored' ? 'restoring' : name);
+  current = name;
   screenFor(name).prepareContent?.(ctx);
   layoutFor(name, layoutOptsFor(name, ctx));
   try {

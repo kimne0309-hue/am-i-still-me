@@ -1301,6 +1301,32 @@ body.is-busy [data-scene] {
   }
 }
 
+/* ── Restore (T8): the log line and the closing line share one grid cell ─── */
+.restore__lines {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  max-width: 640px;
+  padding: 0 var(--sp-3);
+}
+.restore__lines > * {
+  grid-area: 1 / 1;
+}
+.restore__done {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-ending-title);
+  line-height: 1.1;
+  color: var(--bone);
+  text-wrap: balance;
+}
+.restore__done .wd {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 /* Certificate download in progress. */
 .verdict__download.is-rendering {
   opacity: 0.55;

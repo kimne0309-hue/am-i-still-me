@@ -20,7 +20,8 @@
 import { getStrings } from '../../core/i18n';
 import { replaySearch, seedLine, verdictContent, verdictTimeline } from '../../core/verdict';
 import { sessionReducer } from '../../core/state';
-import { cancelSubtree, enter, fadeIn, popIn, prefersReducedMotion, wait } from '../../motion/animate';
+import { cancelSubtree, enter, fadeIn, leave, outDown, popIn, prefersReducedMotion, wait } from '../../motion/animate';
+import { rewindOut } from '../transitions/rewind';
 import { dropLetters, floatWords, splitLetters, splitWords } from '../../motion/text';
 import { squishy } from '../../motion/micro';
 import { createPortraitView } from '../../render/portrait-view';
@@ -35,6 +36,7 @@ import {
   reportError,
   restart,
   type AppContext,
+  type DepartContext,
 } from '../scenes';
 import { hideMist, holdMist, mistOut } from '../transitions/mist-wall';
 import { ensureRun } from './preparing';
@@ -289,11 +291,24 @@ const verdict = {
     if (ep !== getEpoch()) return;
   },
 
-  /** Stops the bob and removes the mist. T7 / T8 (task 35) add their own exit choreography. */
-  depart(): Promise<void> {
+  /**
+   * Stops the bob and removes the mist. Toward `restoring` the UI leaves with `outDown` (T8);
+   * toward `landing` it plays T7 Rewind (unless this is the instant RESTART path).
+   */
+  async depart(ep: number, ctx: DepartContext): Promise<void> {
     stopBob();
     hideMist();
-    return Promise.resolve();
+    const root = sceneRoot();
+    if (!root || ctx.instant === true) return;
+    const els = Array.from(
+      root.querySelectorAll<HTMLElement>('.verdict__title, .verdict__body, .verdict__action, .verdict__seed'),
+    );
+    if (ctx.to === 'restoring') {
+      await Promise.all(els.map((el, i) => leave(el, outDown, { ease: 'out', dur: 300, delay: i * 40 })));
+    } else if (ctx.to === 'landing') {
+      await rewindOut(els);
+    }
+    if (ep !== getEpoch()) return;
   },
 };
 
