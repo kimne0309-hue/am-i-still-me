@@ -54,7 +54,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 - [x] 33. Verdict + T6 Fog Swallow + endings (text in DOM **before** layout), bob, wound accent, seed line. (R9, R15.2)
 
 ## Phase 9 — Keepsake and replay
-- [ ] 34. Certificate PNG + download fallback. (R10)
+- [x] 34. Certificate PNG + download fallback. (R10)
 - [ ] 35. T8 Restore and T7 Rewind + memory release on restart. (R11)
 
 ## Phase 10 — Sound

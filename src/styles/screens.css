@@ -1300,3 +1300,9 @@ body.is-busy [data-scene] {
     transform: translateY(6px) rotate(0.6deg);
   }
 }
+
+/* Certificate download in progress. */
+.verdict__download.is-rendering {
+  opacity: 0.55;
+  cursor: progress;
+}

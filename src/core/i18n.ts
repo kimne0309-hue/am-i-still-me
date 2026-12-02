@@ -112,6 +112,18 @@ export interface Strings {
   /** "Begin again" */
   verdict_restart: string;
 
+  // Certificate
+  /** "Certificate of Identity" */
+  cert_heading: string;
+  /** "Original parts remaining:" (followed by "0 / N²") */
+  cert_remaining: string;
+  /** "Still you?" */
+  cert_still_you: string;
+  /** "Which one?" */
+  cert_which: string;
+  /** "Am I Still Me? — Kiroween 2026" */
+  cert_footer: string;
+
   // Restore (T8)
   /** "The mirror gives back what it took…" */
   restore_log: string;
@@ -233,6 +245,13 @@ export const EN: Strings = {
   verdict_download: 'Download Certificate',
   verdict_restore: 'Restore me',
   verdict_restart: 'Begin again',
+
+  // Certificate
+  cert_heading: 'Certificate of Identity',
+  cert_remaining: 'Original parts remaining:',
+  cert_still_you: 'Still you?',
+  cert_which: 'Which one?',
+  cert_footer: 'Am I Still Me? \u2014 Kiroween 2026',
 
   // Restore (T8)
   restore_log: 'The mirror gives back what it took\u2026',

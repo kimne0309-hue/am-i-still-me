@@ -18,6 +18,7 @@ import { registerShip } from './ui/screens/ship';
 import { registerVerdict } from './ui/screens/verdict';
 import { openWebcamPanel } from './ui/components/webcam-panel';
 import { mountLeave } from './ui/components/leave-button';
+import { installCertificateHook } from './ui/certificate-hook';
 import { installTestHooks } from './ui/test-hooks';
 
 const query = parseQuery(location.search);
@@ -42,6 +43,7 @@ registerQuestion();
 registerShip();
 registerVerdict();
 setWebcamHook(openWebcamPanel);
+installCertificateHook();
 installErrorHandlers(ctx);
 mountLeave(ctx);
 if (query.test) installTestHooks(ctx);
