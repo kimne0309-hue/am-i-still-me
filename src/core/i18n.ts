@@ -175,6 +175,10 @@ export interface Strings {
   // Misc
   /** "Sound" */
   mute_label: string;
+  /** Visible label of the persistent mute button when sound is on: "Sound on" */
+  mute_on: string;
+  /** Visible label of the persistent mute button when muted: "Sound off" */
+  mute_off: string;
   /** "seed" */
   seed_label: string;
 }
@@ -283,6 +287,8 @@ export const EN: Strings = {
 
   // Misc
   mute_label: 'Sound',
+  mute_on: 'Sound on',
+  mute_off: 'Sound off',
   seed_label: 'seed',
 };
 

@@ -8,7 +8,10 @@ import { mountFx } from './render/fx';
 import { parseQuery } from './core/leave';
 import { initPortraits, observeScenes } from './ui/portraits';
 import { createContext, installErrorHandlers, jump, mountScenes } from './ui/scenes';
-import { registerLanding } from './ui/screens/landing';
+import { installSound, play } from './audio/sound';
+import { mountMuteButton } from './ui/components/mute-button';
+import { setInkDropSoundHook } from './ui/transitions/ink-drop';
+import { registerLanding, setAudioUnlockHook } from './ui/screens/landing';
 import { registerOffering, setWebcamHook } from './ui/screens/offering';
 import { registerFraming } from './ui/screens/framing';
 import { registerPreparing } from './ui/screens/preparing';
@@ -50,6 +53,10 @@ setWebcamHook(openWebcamPanel);
 installCertificateHook();
 installErrorHandlers(ctx);
 mountLeave(ctx);
+// Audio: nothing is created until the BEGIN click unlocks it (R12.2).
+setAudioUnlockHook(installSound());
+setInkDropSoundHook(() => play('whoosh'));
+mountMuteButton();
 if (query.test) installTestHooks(ctx);
 // Play the landing entrance on first load (the scene manager unlocks input when it resolves).
 void jump('landing', ctx);

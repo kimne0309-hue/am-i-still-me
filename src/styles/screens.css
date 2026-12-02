@@ -235,6 +235,50 @@
   display: none;
 }
 
+/* ── Persistent mute button (top-left, layer --z-leave) ───────────── */
+.mute-btn {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--sp-3));
+  left: calc(env(safe-area-inset-left) + var(--sp-3));
+  z-index: var(--z-leave);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ash);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.mute-btn:hover {
+  color: var(--bone);
+}
+.mute-btn:focus-visible {
+  outline: 2px solid var(--ghost);
+  outline-offset: 4px;
+}
+.mute-btn__icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ghost);
+  box-shadow: 0 0 8px var(--ghost);
+}
+.mute-btn[data-muted='true'] .mute-btn__icon {
+  background: transparent;
+  border: 1px solid var(--ash);
+  box-shadow: none;
+}
+
 /* ── Leave button + confirm dialog (layer --z-leave) ───────────── */
 .leave-btn {
   position: fixed;

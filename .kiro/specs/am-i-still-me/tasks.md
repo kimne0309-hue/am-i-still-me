@@ -58,7 +58,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 - [x] 35. T8 Restore and T7 Rewind + memory release on restart. (R11)
 
 ## Phase 10 — Sound
-- [ ] 36. `audio/sound.ts` voices (design §9), unlock on BEGIN, mute toggle + M key + persistence, suspend when hidden, wired to every cue in motion.md §3.6. (R12)
+- [x] 36. `audio/sound.ts` voices (design §9), unlock on BEGIN, mute toggle + M key + persistence, suspend when hidden, wired to every cue in motion.md §3.6. (R12)
 
 ## Phase 11 — Test and QA
 - [ ] 37. e2e E1, E2, E4, E5 (desktop) with console/network guards and drift checks.

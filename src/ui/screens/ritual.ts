@@ -8,6 +8,7 @@
  * Timeline (ms from the start of `arrive`): counter drops in 0–250, progress line 120–440,
  * the crack at 500, controls pop at 760 + i·90. Input unlocks when the last control has appeared.
  */
+import { isMuted, onMuteChange, setMuted } from '../../audio/sound';
 import { getStrings } from '../../core/i18n';
 import { makeLogPicker } from '../../core/endings';
 import { mulberry32 } from '../../core/rng';
@@ -402,10 +403,13 @@ function build(root: HTMLElement): void {
   toggles.className = 'ritual__toggles';
   toggles.setAttribute('role', 'group');
   toggles.setAttribute('aria-label', t.ritual_toggles_label);
-  // AUTO starts off. SOUND starts on (no persisted mute setting exists yet; the audio task owns it).
+  // AUTO starts off. SOUND mirrors the global mute (one source of truth in audio/sound.ts).
   const autoToggle = makeToggle('ritual__auto', t.ritual_auto, false, setAuto);
   autoToggle.setAttribute('aria-keyshortcuts', 'A');
-  toggles.append(autoToggle, makeToggle('ritual__sound', t.ritual_sound, true));
+  const soundToggle = makeToggle('ritual__sound', t.ritual_sound, !isMuted(), (on) => setMuted(!on));
+  soundToggle.setAttribute('aria-keyshortcuts', 'M');
+  onMuteChange((m) => soundToggle.setAttribute('aria-checked', String(!m)));
+  toggles.append(autoToggle, soundToggle);
   controls.append(replace, toggles);
 
   const log = document.createElement('p');
