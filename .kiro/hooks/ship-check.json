@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Ship check",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "npm run ship"
+      },
+      "description": "Runs the unit tests, lint and build so I know the app is ready to ship.",
+      "timeout": 600,
+      "enabled": true
+    }
+  ]
+}

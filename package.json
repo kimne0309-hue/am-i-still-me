@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "lint": "eslint src tests --ext .ts"
+    "lint": "eslint src tests --ext .ts",
+    "ship": "npm run lint && vitest run && npm run build"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
