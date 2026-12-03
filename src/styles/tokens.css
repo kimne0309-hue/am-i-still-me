@@ -114,3 +114,26 @@
     --slot-ritual: min(80vw, 44dvh, 460px);
   }
 }
+
+/* Very short screens (960×540 desktops, phones in landscape): height-aware type and slots so every scene fits. */
+@media (max-height: 600px) {
+  :root {
+    --fs-hero:         clamp(2.4rem, 15dvh, 4.2rem);
+    --fs-question:     clamp(1.4rem, 6.4dvh, 2.2rem);
+    --fs-ending-title: clamp(1.3rem, 5.4dvh, 1.9rem);
+    --fs-body:         clamp(0.95rem, 3.6dvh, 1.1rem);
+    --slot-framing:    min(60vmin, 30dvh, 420px);
+    --slot-ritual:     min(80vw, 34dvh, 460px);
+    --slot-ship:       min(40vw, 22dvh, 400px);
+    --slot-verdict:    min(48vw, 22dvh, 430px);
+    --scene-gap:       8px;
+  }
+}
+
+/* Phones in landscape: slots shrink further (must follow the max-height: 600px block). */
+@media (max-height: 420px) {
+  :root {
+    --slot-framing: min(60vmin, 24dvh, 420px);
+    --slot-ritual:  min(80vw, 28dvh, 460px);
+  }
+}

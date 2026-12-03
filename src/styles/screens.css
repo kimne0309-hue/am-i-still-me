@@ -1196,6 +1196,62 @@ body.is-busy [data-scene] {
   }
 }
 
+/* Short screens: the question may be wider than the (small) slot, so it stays inside the stage height. */
+@media (max-height: 600px) {
+  .question__text {
+    width: min(92vw, 30ch);
+    max-width: none;
+    padding: 0;
+    line-height: 1.05;
+  }
+  .framing__title,
+  .offering__title {
+    font-size: clamp(1.3rem, 6dvh, 1.9rem);
+  }
+  .framing {
+    gap: var(--sp-2);
+  }
+  .size-card {
+    min-height: 56px;
+  }
+  .offering {
+    gap: var(--sp-2);
+    padding-block: 0;
+  }
+  .offer-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    min-height: 0;
+    padding: var(--sp-3);
+    text-align: left;
+  }
+  .ship__portraits {
+    flex-direction: row;
+    gap: var(--sp-4);
+  }
+  .ship__answers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 760px);
+  }
+  .ship__answer {
+    min-height: 44px;
+    font-size: var(--fs-label-sm);
+    letter-spacing: 0.12em;
+  }
+  .verdict {
+    max-width: 720px;
+  }
+  .verdict__slot {
+    width: var(--slot-verdict);
+    height: var(--slot-verdict);
+  }
+  .verdict__body {
+    max-width: 60ch;
+    line-height: 1.2;
+  }
+}
+
 /* Snuff shade (T4): a 260vmax radial darkness centered on the question portrait. */
 .shade {
   position: fixed;

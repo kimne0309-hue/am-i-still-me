@@ -63,10 +63,10 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 ## Phase 11 — Test and QA
 - [x] 37. e2e E1, E2, E4, E5 (desktop) with console/network guards and drift checks.
 - [x] 38. e2e E6 (reduced motion), E7 (mobile sizes), E8 (restart/memory), E9 (leave), E10 (offline). (R13, R14, R16.7)
-- [-] 39. Manual QA matrix (qa.md) on real devices. Fix everything found.
+- [ ] 39. Manual QA matrix (qa.md) on real devices. Fix everything found.
 
 ## Phase 12 — Polish and submission
-- [ ] 40. Visual polish pass: compare every scene at ¼ speed against motion.md and the reference prototype; spacing on the 8 px grid; text balance; contrast.
+- [x] 40. Visual polish pass: compare every scene at ¼ speed against motion.md and the reference prototype; spacing on the 8 px grid; text balance; contrast.
 - [ ] 41. Favicon + OG image (hand-designed), `<title>`, meta tags, README (pitch, GIF, live link, "How I used Kiro", privacy, MIT license).
 - [ ] 42. Demo video (< 3 min, recorded with `?seed=42`), Devpost write-up, submit.
 
