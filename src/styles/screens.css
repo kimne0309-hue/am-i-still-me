@@ -217,6 +217,19 @@
   }
 }
 
+/*
+ * Scene container. T4 shakes `#app` with a transform, and a transformed element becomes the
+ * containing block of its fixed descendants. Without its own viewport-sized box, every scene
+ * collapsed to 0 px height during the shake and portrait slots were measured ~400 px off (E1).
+ * Giving `#app` the same fixed full-viewport box (at the scene layer) keeps layout identical
+ * whether or not it is transformed.
+ */
+#app {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scene);
+}
+
 /* ── Scene roots (scene manager) ───────────────────────────────── */
 [data-scene] {
   position: fixed;

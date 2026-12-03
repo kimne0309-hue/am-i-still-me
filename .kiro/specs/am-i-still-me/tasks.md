@@ -61,8 +61,8 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 - [x] 36. `audio/sound.ts` voices (design §9), unlock on BEGIN, mute toggle + M key + persistence, suspend when hidden, wired to every cue in motion.md §3.6. (R12)
 
 ## Phase 11 — Test and QA
-- [ ] 37. e2e E1, E2, E4, E5 (desktop) with console/network guards and drift checks.
-- [ ] 38. e2e E6 (reduced motion), E7 (mobile sizes), E8 (restart/memory), E9 (leave), E10 (offline). (R13, R14, R16.7)
+- [x] 37. e2e E1, E2, E4, E5 (desktop) with console/network guards and drift checks.
+- [x] 38. e2e E6 (reduced motion), E7 (mobile sizes), E8 (restart/memory), E9 (leave), E10 (offline). (R13, R14, R16.7)
 - [ ] 39. Manual QA matrix (qa.md) on real devices. Fix everything found.
 
 ## Phase 12 — Polish and submission

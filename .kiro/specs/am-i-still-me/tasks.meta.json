@@ -808,6 +808,16 @@
         "executionId": "73714b5f-ff97-45a6-b9b1-bae10cc0a905",
         "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
         "timestamp": 1795453607294
+      },
+      {
+        "executionId": "7b39181c-5be0-4863-98df-397e01b68096",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1796233149447
+      },
+      {
+        "executionId": "4ece9297-c132-4f1e-bc99-86a30f8b2e03",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1796276791606
       }
     ],
     "38. e2e E6 (reduced motion), E7 (mobile sizes), E8 (restart/memory), E9 (leave), E10 (offline). (R13, R14, R16.7)": [
@@ -820,6 +830,16 @@
         "executionId": "73714b5f-ff97-45a6-b9b1-bae10cc0a905",
         "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
         "timestamp": 1795453607638
+      },
+      {
+        "executionId": "b99600cf-52e2-4513-8b34-de15ee6f2cd8",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1796240026140
+      },
+      {
+        "executionId": "4ece9297-c132-4f1e-bc99-86a30f8b2e03",
+        "chatSessionId": "sess_589cc5ce-7b9e-4d03-a37a-60af8da558c1",
+        "timestamp": 1796276797306
       }
     ],
     "39. Manual QA matrix (qa.md) on real devices. Fix everything found.": [

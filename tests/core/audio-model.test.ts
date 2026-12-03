@@ -8,6 +8,7 @@ import {
   envelopeAt,
   envelopeDuration,
   resolveMuted,
+  shouldCreateContext,
   shouldHandleMuteKey,
 } from '../../src/core/audio-model';
 
@@ -113,5 +114,15 @@ describe('VoiceCap', () => {
     const cap = new VoiceCap(MAX_WHISPERS);
     for (let i = 0; i < MAX_WHISPERS; i++) expect(cap.acquire()).toBe(true);
     expect(cap.acquire()).toBe(false);
+  });
+});
+
+describe('shouldCreateContext', () => {
+  it('never creates a context while muted', () => {
+    expect(shouldCreateContext(true, false)).toBe(false);
+  });
+  it('creates one when sound is on and none exists', () => {
+    expect(shouldCreateContext(false, false)).toBe(true);
+    expect(shouldCreateContext(false, true)).toBe(false);
   });
 });

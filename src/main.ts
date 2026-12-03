@@ -25,11 +25,13 @@ import { openWebcamPanel } from './ui/components/webcam-panel';
 import { mountLeave } from './ui/components/leave-button';
 import { installCertificateHook } from './ui/certificate-hook';
 import { installTestHooks } from './ui/test-hooks';
+import { preloadFonts } from './ui/fonts';
 
 const query = parseQuery(location.search);
 /** The single shared context: error handler, Leave flow and `window.__app` all use it. */
 const ctx = createContext(query.seed);
 
+preloadFonts();
 mountAtmosphere(document.body);
 initPortraits(document.body);
 mountFx(document.body);

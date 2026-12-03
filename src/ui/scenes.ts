@@ -258,6 +258,9 @@ export function show(name: AppState, opts: { keep?: AppState; keepMs?: number } 
     dest.hidden = false;
     dest.inert = false;
   }
+  // Screens build their DOM after mountScenes(), so (re)attach the relayout observer to the
+  // scene's current children. Observing an element twice is a no-op.
+  observeScenes();
   const keep = opts.keep;
   const keepMs = opts.keepMs ?? 0;
   for (const other of ALL_STATES) {

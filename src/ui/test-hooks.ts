@@ -5,7 +5,7 @@
 import type { AppState } from '../core/state';
 import { paintFixturePortrait } from '../render/fixture';
 import { layoutDrift } from './portraits';
-import { getEpoch, getScene, go, isBusy, jump, restart, type AppContext } from './scenes';
+import { getEpoch, getScene, go, isBusy, jump, onSceneChange, restart, type AppContext } from './scenes';
 
 /** Shape of `window.__app`, polled by the e2e tests. */
 export interface AppTestHooks {
@@ -27,6 +27,8 @@ export interface AppTestHooks {
   fixture(): HTMLCanvasElement;
   /** Canvases that currently hold memory (qa E8). */
   liveCanvases(): LiveCanvasReport;
+  /** Every scene change since load, in order (a copy). Lets tests count transitions. */
+  sceneChanges(): AppState[];
 }
 
 /** One canvas that holds pixels. */
@@ -76,6 +78,8 @@ declare global {
 export function installTestHooks(ctx: AppContext): void {
   const fixture = paintFixturePortrait(1024);
   ctx.source = fixture;
+  const changes: AppState[] = [];
+  onSceneChange((scene) => changes.push(scene));
   const hooks: AppTestHooks = {
     get scene() {
       return getScene();
@@ -92,6 +96,7 @@ export function installTestHooks(ctx: AppContext): void {
     restart: () => restart(ctx),
     fixture: () => fixture,
     liveCanvases: () => liveCanvases(ctx, fixture),
+    sceneChanges: () => [...changes],
   };
   window.__app = hooks;
 }

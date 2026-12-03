@@ -23,7 +23,7 @@ import { enter, leave, popIn, wait } from '../../motion/animate';
 import { DUR } from '../../motion/easings';
 import { shake, squishy } from '../../motion/micro';
 import { burst } from '../../render/fx';
-import { getPortraitCanvas } from '../portraits';
+import { getPortraitCanvas, layoutFor } from '../portraits';
 import {
   getEpoch,
   getScene,
@@ -198,7 +198,14 @@ const question = {
     );
     done.push(showShade(rect));
     const app = document.querySelector<HTMLElement>('#app');
-    if (app) done.push(shake(app, { amplitude: 7, duration: 480, steps: 10 }));
+    if (app) {
+      // A relayout that runs mid-shake measures the slot with the shake offset; re-place once it ends.
+      done.push(
+        shake(app, { amplitude: 7, duration: 480, steps: 10 }).then(() => {
+          if (ep === getEpoch() && getScene() === 'question1') layoutFor('question1', { animate: true, ease: 'gentle' });
+        }),
+      );
+    }
 
     // Smoke puffs from the upper fifth of the portrait.
     const spawn = smokeSpawn(rect);
@@ -230,6 +237,9 @@ const question = {
     });
 
     await Promise.all(done);
+    // The kept origin scene (ritual) is hidden by now, which moves this scene's slot without
+    // resizing it, so the ResizeObserver never fires. Re-place A once everything has settled.
+    if (ep === getEpoch() && getScene() === 'question1') layoutFor('question1', { animate: true, ease: 'gentle' });
   },
 
   /**

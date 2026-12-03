@@ -79,6 +79,11 @@ export function resolveMuted(stored: string | null, search: string): boolean {
   return stored === '1';
 }
 
+/** True when an AudioContext may be created: sound is on and no context exists yet. */
+export function shouldCreateContext(isMuted: boolean, hasContext: boolean): boolean {
+  return !isMuted && !hasContext;
+}
+
 /** Modifier keys of a keyboard event. */
 export interface MuteKeyMods {
   ctrl: boolean;

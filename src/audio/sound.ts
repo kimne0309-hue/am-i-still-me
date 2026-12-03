@@ -12,6 +12,7 @@ import {
   VoiceCap,
   clampPan,
   resolveMuted,
+  shouldCreateContext,
   type Envelope,
 } from '../core/audio-model';
 import { prefersReducedMotion } from '../motion/animate';
@@ -72,7 +73,11 @@ export function setMuted(value: boolean): void {
     /* storage unavailable: the choice lasts for this page only */
   }
   applyMasterGain();
-  if (!value) resumeIfVisible();
+  if (!value) {
+    // Unmuting is itself a user gesture (button or M key): create the context now if needed.
+    if (!ctx) unlock();
+    else resumeIfVisible();
+  }
   listeners.forEach((cb) => cb(muted));
 }
 
@@ -99,6 +104,7 @@ function resumeIfVisible(): void {
 export function unlock(): void {
   try {
     if (!ctx) {
+      if (!shouldCreateContext(muted, false)) return;
       const Ctor = window.AudioContext ?? window.webkitAudioContext;
       if (!Ctor) return;
       ctx = new Ctor();
