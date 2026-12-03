@@ -67,7 +67,7 @@ Work top to bottom, one task per Kiro run. After every task: `npm test` is green
 
 ## Phase 12 — Polish and submission
 - [x] 40. Visual polish pass: compare every scene at ¼ speed against motion.md and the reference prototype; spacing on the 8 px grid; text balance; contrast.
-- [ ] 41. Favicon + OG image (hand-designed), `<title>`, meta tags, README (pitch, GIF, live link, "How I used Kiro", privacy, MIT license).
+- [x] 41. Favicon + OG image (hand-designed), `<title>`, meta tags, README (pitch, GIF, live link, "How I used Kiro", privacy, MIT license).
 - [ ] 42. Demo video (< 3 min, recorded with `?seed=42`), Devpost write-up, submit.
 
 ## Stretch (only if everything above is done before Dec 2)
