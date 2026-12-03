@@ -3,8 +3,12 @@ import fc from 'fast-check';
 import {
   MAX_ZOOM,
   MIN_ZOOM,
+  cropForView,
+  defaultCrop,
+  ensureValidCrop,
   clampPan,
   clampZoom,
+  coverDrawArgs,
   coverScale,
   finalPortraitSide,
   sourceSquare,
@@ -53,6 +57,44 @@ describe('crop math', () => {
     );
   });
 
+  it('portrait (tall) source: the zoom-1 square spans the full width', () => {
+    expect(sourceSquare(768, 1024, 0, 0, 1)).toEqual({ sx: 0, sy: 128, sSize: 768 });
+    expect(sourceSquare(768, 1024, -1e4, 1e4, 1)).toEqual({ sx: 0, sy: 256, sSize: 768 });
+  });
+
+  it('coverDrawArgs maps the source square onto the full destination square', () => {
+    const crop = sourceSquare(768, 1024, 0, 0, 1);
+    expect(coverDrawArgs(crop, finalPortraitSide(crop.sSize))).toEqual({
+      sx: 0,
+      sy: 128,
+      sw: 768,
+      sh: 768,
+      dx: 0,
+      dy: 0,
+      dw: 768,
+      dh: 768,
+    });
+  });
+
+  it('property: for real image sizes, any pan and zoom within limits, the cover draw fills the square from inside the image', () => {
+    const side = fc.integer({ min: 64, max: 4096 });
+    const z = fc.double({ min: MIN_ZOOM, max: MAX_ZOOM, noNaN: true });
+    fc.assert(
+      fc.property(side, side, num, num, z, (w, h, px, py, zz) => {
+        const q = sourceSquare(w, h, px, py, zz);
+        const eps = 1e-6;
+        expect(q.sx).toBeGreaterThanOrEqual(0);
+        expect(q.sy).toBeGreaterThanOrEqual(0);
+        expect(q.sx + q.sSize).toBeLessThanOrEqual(w + eps);
+        expect(q.sy + q.sSize).toBeLessThanOrEqual(h + eps);
+        expect(q.sSize).toBeLessThanOrEqual(Math.min(w, h) + eps);
+        const out = finalPortraitSide(q.sSize);
+        const d = coverDrawArgs(q, out);
+        expect(d).toEqual({ sx: q.sx, sy: q.sy, sw: q.sSize, sh: q.sSize, dx: 0, dy: 0, dw: out, dh: out });
+      }),
+    );
+  });
+
   it('property: clampPan is idempotent', () => {
     fc.assert(
       fc.property(dim, dim, num, num, zoom, (w, h, px, py, z) => {
@@ -75,5 +117,53 @@ describe('crop math', () => {
         expect(q.sy + q.sSize).toBeLessThanOrEqual(h + eps);
       }),
     );
+  });
+});
+
+describe('default cover crop (grey bars fix)', () => {
+  const badSizes = [0, -10, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
+
+  it('1756x2100 defaults to the centred cover square and fills the whole destination', () => {
+    const c = defaultCrop(1756, 2100);
+    expect(c).toEqual({ sx: 0, sy: 172, sSize: 1756 });
+    const side = finalPortraitSide(c.sSize);
+    expect(coverDrawArgs(c, side)).toEqual({ sx: 0, sy: 172, sw: 1756, sh: 1756, dx: 0, dy: 0, dw: side, dh: side });
+  });
+
+  it('gives the same crop for an untouched view of size 0, NaN or Infinity', () => {
+    for (const size of badSizes) {
+      expect(cropForView(1756, 2100, 0, 0, 1, size)).toEqual({ sx: 0, sy: 172, sSize: 1756 });
+    }
+    expect(cropForView(1756, 2100, 0, 0, 1, 300)).toEqual({ sx: 0, sy: 172, sSize: 1756 });
+  });
+
+  it('is square, inside the image, side min(w,h) and centred for any size and view', () => {
+    const view = fc.oneof(fc.constantFrom(...badSizes), fc.double({ min: 0, max: 5000, noNaN: true }));
+    fc.assert(
+      fc.property(fc.integer({ min: 64, max: 4096 }), fc.integer({ min: 64, max: 4096 }), view, (w, h, v) => {
+        for (const c of [defaultCrop(w, h), cropForView(w, h, 0, 0, 1, v)]) {
+          expect(c.sSize).toBe(Math.min(w, h));
+          expect(c.sx).toBeGreaterThanOrEqual(0);
+          expect(c.sy).toBeGreaterThanOrEqual(0);
+          expect(c.sx + c.sSize).toBeLessThanOrEqual(w);
+          expect(c.sy + c.sSize).toBeLessThanOrEqual(h);
+          expect(Math.abs(c.sx + c.sSize / 2 - w / 2)).toBeLessThanOrEqual(0.5);
+          expect(Math.abs(c.sy + c.sSize / 2 - h / 2)).toBeLessThanOrEqual(0.5);
+        }
+      }),
+    );
+  });
+
+  it('ensureValidCrop falls back to the cover crop and keeps valid crops', () => {
+    const cover = { sx: 0, sy: 172, sSize: 1756 };
+    expect(ensureValidCrop(null, 1756, 2100)).toEqual(cover);
+    expect(ensureValidCrop(undefined, 1756, 2100)).toEqual(cover);
+    expect(ensureValidCrop({ sx: Number.NaN, sy: 0, sSize: 100 }, 1756, 2100)).toEqual(cover);
+    expect(ensureValidCrop({ sx: 0, sy: 0, sSize: Number.POSITIVE_INFINITY }, 1756, 2100)).toEqual(cover);
+    expect(ensureValidCrop({ sx: 0, sy: 0, sSize: 0 }, 1756, 2100)).toEqual(cover);
+    expect(ensureValidCrop({ sx: -5, sy: 0, sSize: 100 }, 1756, 2100)).toEqual(cover);
+    expect(ensureValidCrop({ sx: 100, sy: 0, sSize: 1756 }, 1756, 2100)).toEqual(cover);
+    const ok = { sx: 10, sy: 20, sSize: 900 };
+    expect(ensureValidCrop(ok, 1756, 2100)).toBe(ok);
   });
 });

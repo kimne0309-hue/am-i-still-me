@@ -12,6 +12,9 @@ import {
   PORTRAIT_SIDE,
   clampPan,
   clampZoom,
+  coverDrawArgs,
+  defaultCrop,
+  ensureValidCrop,
   sourceSquare,
   zoomAbout,
 } from '../../core/crop';
@@ -21,7 +24,7 @@ import { anim, cardIn, enter, fadeUp, leave, outDown, popIn, wait } from '../../
 import { squishy } from '../../motion/micro';
 import { dropLetters, restoreText } from '../../motion/text';
 import { subscribe, type TickFn } from '../../motion/ticker';
-import { getPortraitCanvas, getPortraitElement } from '../portraits';
+import { getPortraitCanvas, getPortraitElement, observeScenes } from '../portraits';
 import type { FramingDelays } from '../../core/offering-lands';
 import { getEpoch, getPreviousScene, go, isBusy, onSceneChange, registerScreen, type AppContext } from '../scenes';
 import { offeringLandsArrive } from '../transitions/offering-lands';
@@ -78,7 +81,8 @@ function paintPortrait(): void {
   g.fillStyle = token('--void', '#07070b');
   g.fillRect(0, 0, PORTRAIT_SIDE, PORTRAIT_SIDE);
   g.imageSmoothingQuality = 'high';
-  g.drawImage(src, sq.sx, sq.sy, sq.sSize, sq.sSize, 0, 0, PORTRAIT_SIDE, PORTRAIT_SIDE);
+  const d = coverDrawArgs(sq, PORTRAIT_SIDE);
+  g.drawImage(src, d.sx, d.sy, d.sw, d.sh, d.dx, d.dy, d.dw, d.dh);
 }
 
 const paintFrame: TickFn = () => {
@@ -210,7 +214,7 @@ function wireSurface(root: HTMLElement, slot: HTMLElement): void {
     const cur = { x: e.clientX, y: e.clientY };
     pointers.set(e.pointerId, cur);
     const r = slot.getBoundingClientRect();
-    if (r.width <= 0) return;
+    if (!Number.isFinite(r.width) || r.width <= 0) return;
     if (pointers.size === 1) {
       const perPx = currentSide() / r.width;
       applyPan(-(cur.x - prev.x) * perPx, -(cur.y - prev.y) * perPx);
@@ -402,7 +406,7 @@ function build(root: HTMLElement, ctx: AppContext): void {
   actions.className = 'framing__actions';
   const begin = document.createElement('button');
   begin.type = 'button';
-  begin.className = 'btn framing__begin';
+  begin.className = 'btn btn--primary framing__begin';
   begin.textContent = t.framing_begin;
   squishy(begin);
   begin.addEventListener('click', () => start(ctx));
@@ -428,7 +432,12 @@ function start(ctx: AppContext): void {
   const src = view.src;
   if (!usable(src)) return;
   view.starting = true;
-  ctx.crop = sourceSquare(src.width, src.height, view.panX, view.panY, view.zoom);
+  // Pan/zoom state is in source pixels, so the slot's CSS size never matters here. Untouched
+  // state is exactly the centred cover square; anything invalid falls back to it.
+  const untouched = view.panX === 0 && view.panY === 0 && view.zoom === MIN_ZOOM;
+  ctx.crop = untouched
+    ? defaultCrop(src.width, src.height)
+    : ensureValidCrop(sourceSquare(src.width, src.height, view.panX, view.panY, view.zoom), src.width, src.height);
   ctx.source = src;
   void go('preparing', ctx);
 }
@@ -479,7 +488,17 @@ function enterUi(root: HTMLElement, d: FramingDelays): Promise<unknown>[] {
   return [enterTitle(root, d), ...enterSizeCards(root, d), ...enterBegin(root, d), ...enterGrid(d)];
 }
 
+/** Build the scene DOM (once) before the scene manager measures the portrait slot. */
+function prepareContent(ctx: AppContext): void {
+  const root = sceneRoot();
+  if (!root || root.querySelector('.framing')) return;
+  build(root, ctx);
+  observeScenes(root.parentElement ?? document); // the new content must trigger relayouts too
+}
+
 const framing = {
+  prepareContent,
+
   /** Entrance: title letters, size cards pop, BEGIN pops, grid fades in. */
   async arrive(ep: number, ctx: AppContext): Promise<void> {
     const root = sceneRoot();
@@ -494,7 +513,7 @@ const framing = {
       return;
     }
     ctx.source = src;
-    if (!root.querySelector('.framing')) build(root, ctx);
+    prepareContent(ctx); // idempotent: normally done before the slot was measured
 
     view.src = src;
     view.panX = 0;

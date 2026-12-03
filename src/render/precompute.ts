@@ -12,7 +12,7 @@
  * - Glitch, Negative Blur and Echo need neighbours or a continuous band sequence, so each is a
  *   single unit followed by a yield.
  */
-import { finalPortraitSide, type SourceSquare } from '../core/crop';
+import { coverDrawArgs, ensureValidCrop, finalPortraitSide, type SourceSquare } from '../core/crop';
 import {
   GLOW_EDGE_ALPHA,
   GLOW_FILL_ALPHA,
@@ -59,7 +59,7 @@ export interface PrecomputeInput {
   /** The source image canvas. */
   readonly source: HTMLCanvasElement;
   /** The crop chosen on the framing screen (source pixels). */
-  readonly crop: SourceSquare;
+  readonly crop: SourceSquare | null;
   /** Grid size N (4, 6 or 8). */
   readonly gridSize: number;
   /** Base seed of the run. */
@@ -174,7 +174,8 @@ export async function precompute(input: PrecomputeInput, isCurrent: () => boolea
     return null;
   };
   try {
-    const { source, crop, gridSize, baseSeed } = input;
+    const { source, gridSize, baseSeed } = input;
+    const crop = ensureValidCrop(input.crop, source.width, source.height);
     const side = finalPortraitSide(crop.sSize);
 
     // 1. Final portrait, one readback.
@@ -182,7 +183,8 @@ export async function precompute(input: PrecomputeInput, isCurrent: () => boolea
     orig.g.fillStyle = token('--void') || '#07070b';
     orig.g.fillRect(0, 0, side, side);
     orig.g.imageSmoothingQuality = 'high';
-    orig.g.drawImage(source, crop.sx, crop.sy, crop.sSize, crop.sSize, 0, 0, side, side);
+    const d = coverDrawArgs(crop, side);
+    orig.g.drawImage(source, d.sx, d.sy, d.sw, d.sh, d.dx, d.dy, d.dw, d.dh);
     const base = orig.g.getImageData(0, 0, side, side);
     const full: PixelImage = { data: base.data, width: side, height: side };
 

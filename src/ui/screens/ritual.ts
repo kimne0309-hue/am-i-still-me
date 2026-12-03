@@ -392,7 +392,7 @@ function build(root: HTMLElement): void {
   controls.className = 'ritual__controls';
   const replace = document.createElement('button');
   replace.type = 'button';
-  replace.className = 'btn ritual__replace';
+  replace.className = 'btn btn--primary ritual__replace';
   replace.textContent = t.ritual_replace;
   squishy(replace);
   replace.setAttribute('aria-keyshortcuts', 'R');

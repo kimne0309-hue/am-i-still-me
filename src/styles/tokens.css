@@ -58,6 +58,9 @@
   --slot-ship:    min(36vw, 50dvh, 400px);
   --slot-verdict: min(70vw, 40dvh, 430px);
 
+  /* ── Top bar: safe area + button offset (16) + button height (40) + clear gap (16) ── */
+  --top-bar: calc(env(safe-area-inset-top) + var(--sp-3) + var(--sp-5) + var(--sp-3));
+
   /* ── Scene gap ───────────────────────────────────────────────── */
   --scene-gap: clamp(12px, 2.4dvh, 26px);
 

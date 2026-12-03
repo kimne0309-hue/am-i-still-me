@@ -5,7 +5,7 @@
  * `go()` ignores calls while busy, so the next scene is requested after `arrive` has resolved
  * (same pattern as the framing screen).
  */
-import { MIN_ZOOM, sourceSquare } from '../../core/crop';
+import { ensureValidCrop } from '../../core/crop';
 import { getStrings } from '../../core/i18n';
 import { fadeUp, enter, wait } from '../../motion/animate';
 import { showToast } from '../../motion/micro';
@@ -72,7 +72,7 @@ export async function ensureRun(ep: number, ctx: AppContext): Promise<boolean> {
   if ((!source || source.width <= 0) && window.__app) source = window.__app.fixture();
   if (!source || source.width <= 0 || source.height <= 0) return false;
   ctx.source = source;
-  const crop = ctx.crop ?? sourceSquare(source.width, source.height, 0, 0, MIN_ZOOM);
+  const crop = ensureValidCrop(ctx.crop, source.width, source.height);
   releaseRun(ctx);
   let run: PreparedRun | null;
   try {
@@ -114,7 +114,8 @@ const preparing = {
     let run: PreparedRun | null = null;
     let failed = false;
     try {
-      if (!ctx.source || !ctx.crop) throw new Error('nothing to prepare');
+      if (!ctx.source) throw new Error('nothing to prepare');
+      ctx.crop = ensureValidCrop(ctx.crop, ctx.source.width, ctx.source.height);
       run = await precompute(
         {
           source: ctx.source,

@@ -126,7 +126,36 @@ function makePng(w, h) {
   ]);
 }
 
+/** Opaque RGB-gradient PNG with a bright red channel everywhere (never close to the dark background). */
+function makeGradientPng(w, h) {
+  const rows = [];
+  for (let y = 0; y < h; y++) {
+    const row = Buffer.alloc(1 + w * 4);
+    for (let x = 0; x < w; x++) {
+      const o = 1 + x * 4;
+      row[o] = 255;
+      row[o + 1] = Math.round((x / (w - 1)) * 255);
+      row[o + 2] = Math.round((y / (h - 1)) * 255);
+      row[o + 3] = 255;
+    }
+    rows.push(row);
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(Buffer.concat(rows))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 writeFileSync(join(dir, 'portrait.jpg'), makeJpeg(8, 8, portraitLevel));
+// 120x200: a phone-style tall photo whose pixels are bright to the very edges.
+writeFileSync(join(dir, 'portrait-tall.png'), makeGradientPng(120, 200));
 // Stored 96x48 (wide, bright left half); EXIF orientation 6 displays it as 48x96 (tall).
 writeFileSync(
   join(dir, 'rotated-exif.jpg'),

@@ -24,7 +24,7 @@ import { squishy } from '../../motion/micro';
 import { dropLetters, restoreText } from '../../motion/text';
 import { burst } from '../../render/fx';
 import { setOdometer } from '../components/odometer';
-import { getPortraitCanvas } from '../portraits';
+import { getPortraitCanvas, observeScenes } from '../portraits';
 import { swapTile } from '../ritual/swap';
 import {
   advanceInPlace,
@@ -128,7 +128,17 @@ function setCounter(root: HTMLElement, value: number, total: number, animate: bo
   );
 }
 
+/** Build the scene DOM (once) before the scene manager measures the portrait slot. */
+function prepareContent(): void {
+  const root = sceneRoot();
+  if (!root) return;
+  build(root);
+  observeScenes(root.parentElement ?? document); // the new content must trigger relayouts too
+}
+
 const restore = {
+  prepareContent,
+
   /** T8: counter + log in, pieces flip back in reverse order, then the closing line and BEGIN AGAIN. */
   async arrive(ep: number, ctx: AppContext): Promise<void> {
     const root = sceneRoot();

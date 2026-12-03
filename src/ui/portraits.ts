@@ -198,13 +198,15 @@ export function place(key: PortraitKey, rect: PlaceRect | null, opts: PlaceOptio
   const wasVisible = w.visible;
 
   // Measure BEFORE cancelling: the rect includes any running transform.
+  // Hiding something already hidden (or already fading out) must not touch its running fade-out:
+  // cancelling it would leave the wrapper visible with its last opacity.
+  if (rect === null && !wasVisible) return;
   const prev = wasVisible ? el.getBoundingClientRect() : null;
   const prevOpacity = wasVisible ? parseFloat(el.style.opacity || '1') : 0;
   cancelOwnAnimations(el);
   const token = ++w.token;
 
   if (rect === null) {
-    if (!wasVisible) return;
     w.visible = false;
     if (!animate) {
       el.hidden = true;

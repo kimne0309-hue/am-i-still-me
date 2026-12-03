@@ -26,6 +26,24 @@
   outline-offset: 4px;
 }
 
+/* Shared primary pill button (design-system "Button"). */
+.btn--primary {
+  min-height: 48px;
+  padding: 0 var(--sp-5);
+  border: 1px solid rgba(232, 228, 218, 0.72);
+  border-radius: 999px;
+  background: rgba(232, 228, 218, 0.04);
+  color: var(--bone);
+  font-family: var(--font-ui);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-label);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* ── M3 Pulse ring (BEGIN button only) ───────────────────────────────── */
 @keyframes pulse-ring {
   0%   { box-shadow: 0 0 0 0px rgba(159, 231, 245, 0.55); }
@@ -238,9 +256,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* `safe` keeps tall content scrollable from its top edge instead of clipping under the top bar. */
+  justify-content: safe center;
   gap: clamp(12px, 2.4dvh, 26px);
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+  /* The top padding reserves the fixed mute / leave buttons so tall columns never ride up under them. */
+  padding: var(--top-bar) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }
 
